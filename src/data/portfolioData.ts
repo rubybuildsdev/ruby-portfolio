@@ -122,6 +122,7 @@ export const portfolioConfig = {
       tags: ["Python", "FastAPI", "React", "TypeScript", "Gemini API", "TTS"],
       githubUrl: "https://github.com/rubybuildsdev/voice-generator",
       demoUrl: "",
+      image: "/images/projects/voice-generator.webp",
       badge: "AI INTEGRATION",
       highlight: "Gemini Script + TTS Pipeline"
     }
