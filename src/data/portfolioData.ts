@@ -94,7 +94,7 @@ export const portfolioConfig = {
       description: "A web-based equipment rental system handling bookings, gear availability, payment workflows, and administrative control with transactional integrity.",
       tags: ["PHP Native", "MySQL", "Bootstrap", "Google OAuth 2.0", "SweetAlert2"],
       githubUrl: "https://github.com/rubybuildsdev/pink-outdoor",
-      demoUrl: "",
+      demoUrl: "https://pinkoutdoor.freedev.app/",
       image: "/images/projects/pink-outdoor/project-1-cover.webp",
       badge: "FEATURED",
       highlight: "State Machine & Booking Verification"
