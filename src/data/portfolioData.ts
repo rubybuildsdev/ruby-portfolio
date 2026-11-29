@@ -114,17 +114,16 @@ export const portfolioConfig = {
       highlight: "Kociemba Two-Phase Algorithm in WebGL"
     },
     {
-      id: "warung-ai",
-      title: "WarungAI",
-      category: "AI & POS APPLICATION",
-      tagline: "AI-Assisted Point-of-Sale for Small Retailers",
-      description: "A lightweight POS application concept for traditional Indonesian shops. Features voice-driven order entry via Gemini API, real-time inventory alerts, and automated bookkeeping.",
-      tags: ["React Native", "Expo", "Node.js", "Express.js", "PostgreSQL", "Gemini API"],
-      githubUrl: "https://github.com/rubybuildsdev/warungai",
+      id: "voice-generator",
+      title: "Mosaic Voice Studio",
+      category: "AI VIDEO PRODUCTION",
+      tagline: "AI Faceless Video Production Engine",
+      description: "Full-stack AI studio for faceless video production: generates titles and scripts with Gemini, text-to-speech, transcription, and a live SSE pipeline, with a FastAPI backend and React studio UI.",
+      tags: ["Python", "FastAPI", "React", "TypeScript", "Gemini API", "TTS"],
+      githubUrl: "https://github.com/rubybuildsdev/voice-generator",
       demoUrl: "",
-      image: "/images/projects/warungai.webp",
       badge: "AI INTEGRATION",
-      highlight: "Voice Order Processing via Gemini API"
+      highlight: "Gemini Script + TTS Pipeline"
     }
   ] as Project[],
 
@@ -142,7 +141,7 @@ export const portfolioConfig = {
     {
       period: "Current Work",
       title: "Full-Stack Architecture",
-      description: "Developing end-to-end applications with relational database persistence, auth workflows, and integrating AI models into practical tools like WarungAI."
+      description: "Developing end-to-end applications with relational database persistence, auth workflows, and integrating AI models into practical tools like Mosaic Voice Studio."
     },
     {
       period: "Looking Ahead",
