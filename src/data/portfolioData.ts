@@ -114,13 +114,13 @@ export const portfolioConfig = {
       highlight: "Kociemba Two-Phase Algorithm in WebGL"
     },
     {
-      id: "voice-generator",
-      title: "Mosaic Voice Studio",
+      id: "voxa-studio",
+      title: "Voxa Studio",
       category: "AI VIDEO PRODUCTION",
       tagline: "AI Faceless Video Production Engine",
       description: "Full-stack AI studio for faceless video production: generates titles and scripts with Gemini, text-to-speech, transcription, and a live SSE pipeline, with a FastAPI backend and React studio UI.",
       tags: ["Python", "FastAPI", "React", "TypeScript", "Gemini API", "TTS"],
-      githubUrl: "https://github.com/rubybuildsdev/voice-generator",
+      githubUrl: "https://github.com/rubybuildsdev/voxa-studio",
       demoUrl: "",
       image: "/images/projects/voice-generator.webp",
       badge: "AI INTEGRATION",
@@ -142,7 +142,7 @@ export const portfolioConfig = {
     {
       period: "Current Work",
       title: "Full-Stack Architecture",
-      description: "Developing end-to-end applications with relational database persistence, auth workflows, and integrating AI models into practical tools like Mosaic Voice Studio."
+      description: "Developing end-to-end applications with relational database persistence, auth workflows, and integrating AI models into practical tools like Voxa Studio."
     },
     {
       period: "Looking Ahead",
