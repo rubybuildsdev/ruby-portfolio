@@ -293,7 +293,7 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
                   </div>
                   <div className="flex items-center gap-2 text-emerald-400 font-semibold">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
-                    <span>PASS WarungAI: Gemini API multimodal schema parsed with zero hallucination (48ms)</span>
+                    <span>PASS Voxa Studio: Gemini API multimodal schema parsed with zero hallucination (48ms)</span>
                   </div>
                 </div>
                 <div className="text-[#CCFF00] font-bold pt-1">
