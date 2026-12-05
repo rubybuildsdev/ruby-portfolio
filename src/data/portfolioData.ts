@@ -135,7 +135,7 @@ export const portfolioConfig = {
       tags: ["React", "TypeScript", "Tailwind CSS", "Vite", "Capacitor 8", "Android TV"],
       githubUrl: "https://github.com/rubybuildsdev/litetv-launcher",
       demoUrl: "",
-      badge: "KIROWEEN 2026",
+      image: "/images/projects/litetv-launcher-cover.webp",
       highlight: "D-Pad Navigation & Lite Mode"
     }
   ] as Project[],
