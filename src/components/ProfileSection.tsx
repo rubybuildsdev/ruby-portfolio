@@ -118,7 +118,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({ isOptimized = fa
               </p>
 
               <p className="text-neutral-700 text-sm font-semibold leading-relaxed mb-7">
-                I learn best by shipping. Some of my favorite builds include an outdoor gear rental platform (Pink Outdoor), a browser-based 3D Rubik's Cube solver (CubeSolver), and an AI-powered POS assistant for local shops (WarungAI).
+                I learn best by shipping. Some of my favorite builds include an outdoor gear rental platform (Pink Outdoor), a browser-based 3D Rubik's Cube solver (CubeSolver), and an AI faceless video production engine (Voxa Studio).
               </p>
 
               {/* Running Tech Stack Marquee */}
