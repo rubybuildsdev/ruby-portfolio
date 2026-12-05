@@ -107,13 +107,6 @@ function ToolchainRow({
     return () => observer.disconnect();
   }, [items]);
 
-  React.useEffect(() => {
-    if (reduceMotion) {
-      progressRef.current = 0;
-      x.set(0);
-    }
-  }, [reduceMotion, x]);
-
   useAnimationFrame((_time, delta) => {
     if (reduceMotion || paused || hovered) return;
 
@@ -126,6 +119,17 @@ function ToolchainRow({
     x.set(direction === "left" ? -progress : progress - groupWidth);
   });
 
+  // Reduced motion (OS setting) or Lite Mode: stay still by design, but
+  // render every badge in a wrapping static row — no manual scrolling,
+  // no scrollbar, no cut-off badges.
+  if (reduceMotion) {
+    return (
+      <div className={styles.staticRow}>
+        <ToolchainGroup items={items} />
+      </div>
+    );
+  }
+
   return (
     <div
       ref={viewportRef}
@@ -135,17 +139,14 @@ function ToolchainRow({
       onMouseLeave={() => setHovered(false)}
     >
       <motion.div className={styles.track} style={{ x }}>
-        {Array.from(
-          { length: reduceMotion ? 1 : copyCount },
-          (_, copyIndex) => (
-            <ToolchainGroup
-              groupRef={copyIndex === 0 ? groupRef : undefined}
-              items={items}
-              hidden={copyIndex > 0}
-              key={copyIndex}
-            />
-          ),
-        )}
+        {Array.from({ length: copyCount }, (_, copyIndex) => (
+          <ToolchainGroup
+            groupRef={copyIndex === 0 ? groupRef : undefined}
+            items={items}
+            hidden={copyIndex > 0}
+            key={copyIndex}
+          />
+        ))}
       </motion.div>
     </div>
   );
