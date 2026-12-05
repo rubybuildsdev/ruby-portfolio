@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { portfolioConfig, type Project } from '../data/portfolioData';
-import { ExternalLink, FolderGit2, Sparkles, Eye, X } from 'lucide-react';
+import { ExternalLink, FolderGit2, Sparkles, X } from 'lucide-react';
 import { GithubIcon as Github } from './Icons';
 import { playModalOpenSound } from '../lib/soundFx';
 
@@ -161,10 +161,6 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
             >
               {mediaContent}
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none"></div>
-              <div className="glass-fallback-dark absolute bottom-2.5 right-2.5 bg-black/75 backdrop-blur-md border border-white/20 text-[#CCFF00] text-[10px] font-black px-2.5 py-1 rounded-full flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-md">
-                <Eye className="w-3 h-3 text-[#CCFF00]" aria-hidden="true" />
-                <span>Quick View</span>
-              </div>
             </div>
           )}
 
@@ -251,18 +247,6 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                 <span>Source Code</span>
               </a>
             )}
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onSelect(project);
-              }}
-              aria-label={`View details for ${project.title}`}
-              className="min-h-[44px] min-w-[44px] flex items-center justify-center px-3 rounded-xl bg-black/40 border border-white/20 text-[#CCFF00] hover:bg-[#CCFF00] hover:text-black transition-colors cursor-pointer"
-              title="Quick View Details"
-            >
-              <Eye className="w-4 h-4" aria-hidden="true" />
-            </button>
           </div>
         </div>
       </div>
