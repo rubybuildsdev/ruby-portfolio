@@ -125,6 +125,18 @@ export const portfolioConfig = {
       image: "/images/projects/voice-generator.webp",
       badge: "AI INTEGRATION",
       highlight: "Gemini Script + TTS Pipeline"
+    },
+    {
+      id: "litetv-launcher",
+      title: "LiteTV Launcher",
+      category: "ANDROID TV",
+      tagline: "Lightweight Android TV Launcher",
+      description: "Lightweight D-Pad-friendly Android TV launcher for low-spec TVs (1-2 GB RAM): live clock and weather, app dock, recent apps, and favourite YouTube channels via RSS, with an automatic Lite Mode. Built with React, TypeScript, Vite, Tailwind CSS, and Capacitor 8.",
+      tags: ["React", "TypeScript", "Tailwind CSS", "Vite", "Capacitor 8", "Android TV"],
+      githubUrl: "https://github.com/rubybuildsdev/litetv-launcher",
+      demoUrl: "",
+      badge: "KIROWEEN 2026",
+      highlight: "D-Pad Navigation & Lite Mode"
     }
   ] as Project[],
 
