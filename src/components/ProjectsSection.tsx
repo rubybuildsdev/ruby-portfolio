@@ -93,6 +93,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
 
   return (
     <motion.div
+      className="h-full"
       initial={{ opacity: 0, y: 50 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
@@ -369,18 +370,33 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
           </p>
         </motion.div>
 
-        {/* Projects Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-          {portfolioConfig.projects.map((project, index) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              index={index}
-              skipVideo={skipVideo}
-              enable3D={enable3D}
-              onSelect={openModal}
-            />
-          ))}
+        {/* Projects Marquee — cards slide sideways automatically, pause on hover */}
+        <div
+          className="project-marquee relative overflow-hidden -mx-6 md:-mx-10 px-6 md:px-10"
+          style={{
+            maskImage:
+              "linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%)",
+            WebkitMaskImage:
+              "linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%)",
+          }}
+        >
+          <div className="project-marquee-track flex w-max py-2">
+            {[...portfolioConfig.projects, ...portfolioConfig.projects].map((project, index) => (
+              <div
+                key={`${project.id}-${index}`}
+                aria-hidden={index >= portfolioConfig.projects.length || undefined}
+                className="w-[85vw] sm:w-[400px] lg:w-[420px] shrink-0 pr-6 md:pr-8"
+              >
+                <ProjectCard
+                  project={project}
+                  index={index % portfolioConfig.projects.length}
+                  skipVideo={skipVideo}
+                  enable3D={enable3D}
+                  onSelect={openModal}
+                />
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* View All on GitHub Banner */}
