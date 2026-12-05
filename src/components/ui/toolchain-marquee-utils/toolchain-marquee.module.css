@@ -113,13 +113,14 @@
   height: 100%;
 }
 
-[data-reduced-motion] .viewport {
-  overflow-x: auto;
-  -webkit-mask-image: none;
-  mask-image: none;
-  scrollbar-width: thin;
+/* Reduced motion / Lite Mode: static rows that wrap, so every badge stays
+   visible with no manual scrolling and no scrollbar. */
+.staticRow {
+  display: flex;
+  padding: 4px 0 10px 0;
 }
 
-[data-reduced-motion] .track {
-  width: auto;
+.staticRow .group {
+  flex-wrap: wrap;
+  row-gap: 0.5rem;
 }
