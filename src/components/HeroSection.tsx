@@ -300,7 +300,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 scale: 1.08,
                 rotate: 3,
                 zIndex: 50,
-                filter: 'drop-shadow(0 12px 30px rgba(204,255,0,0.4))',
+                // No `filter` here on purpose: a filter on this wrapper breaks the
+                // glass card's backdrop-blur in Chromium while dragging (the frosted
+                // background turns transparent until release). boxShadow is safe.
+                boxShadow: '0 24px 48px rgba(204,255,0,0.35)',
                 cursor: 'grabbing',
               }}
               onDragStart={() => {
@@ -385,7 +388,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 scale: 1.08,
                 rotate: 3,
                 zIndex: 50,
-                filter: 'drop-shadow(0 12px 30px rgba(204,255,0,0.4))',
+                // No `filter` here on purpose: a filter on this wrapper breaks the
+                // glass card's backdrop-blur in Chromium while dragging (the frosted
+                // background turns transparent until release). boxShadow is safe.
+                boxShadow: '0 24px 48px rgba(204,255,0,0.35)',
                 cursor: 'grabbing',
               }}
               onDragStart={() => {
