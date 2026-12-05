@@ -187,3 +187,31 @@ html.lite-mode {
     scroll-behavior: auto !important;
   }
 }
+
+/* Featured Projects auto marquee: cards slide sideways automatically, pause on hover.
+   Deliberately keeps moving even when the OS asks for reduced motion, because this
+   marquee is the requested navigation for the section (unlike the tech-stack marquee,
+   which follows the OS setting). */
+@keyframes project-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.project-marquee-track {
+  animation: project-marquee 45s linear infinite;
+}
+
+.project-marquee:hover .project-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-marquee-track {
+    animation-duration: 45s !important;
+    animation-iteration-count: infinite !important;
+  }
+}
