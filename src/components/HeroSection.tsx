@@ -28,6 +28,15 @@ const FOCUS_STACKS = [
   },
 ];
 
+// Hero badge lines (module-level so the array identity is stable across
+// renders — an inline array here used to reset the Typewriter on every
+// HeroSection re-render, pinning it on the first phrase).
+const HERO_BADGE_PHRASES = [
+  "playing with small web tools as I learn",
+  "trying out little open source experiments",
+  "experimenting with AI while learning",
+];
+
 // Component for typewriter-style heading reveal (renders as span inside unified h1)
 const TypingHeading: React.FC<{
   text: string;
@@ -165,11 +174,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       >
         <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[#CCFF00] animate-ping shrink-0"></span>
         <Typewriter
-          phrases={[
-            "playing with small web tools as I learn",
-            "trying out little open source experiments",
-            "experimenting with AI while learning",
-          ]}
+          phrases={HERO_BADGE_PHRASES}
           typingSpeed={75}
           deletingSpeed={40}
           delayBetween={2200}
