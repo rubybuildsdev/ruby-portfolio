@@ -114,7 +114,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({ isOptimized = fa
               </h3>
 
               <p className="text-neutral-800 text-sm md:text-base font-medium leading-relaxed mb-4">
-                I'm <strong className="text-black">{portfolioConfig.name}</strong>, a web developer from Indonesia. I enjoy building things from scratch to clean, interactive user interfaces to fast backends and 3D graphics in the browser.
+                I'm <strong className="text-black">{portfolioConfig.name}</strong>, a web developer from Indonesia. I enjoy building things from scratch: clean, interactive user interfaces, fast backends, and 3D graphics in the browser.
               </p>
 
               <p className="text-neutral-700 text-sm font-semibold leading-relaxed mb-7">
@@ -128,7 +128,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({ isOptimized = fa
                     Core Technologies & Tooling
                   </span>
                   <span className="text-[10px] font-black uppercase tracking-wider bg-black/5 text-neutral-700 px-2.5 py-0.5 rounded-full">
-                    {CORE_TECHNOLOGIES.length} Verified Technologies
+                    {CORE_TECHNOLOGIES.length} Technologies
                   </span>
                 </div>
 
