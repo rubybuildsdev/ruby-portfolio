@@ -394,6 +394,33 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
     return () => window.clearInterval(timer);
   }, [autoPaused, reduceMotion, activeIndex, filteredProjects.length, scrollToIndex]);
 
+  // Mouse wheel: a vertical wheel over this horizontal scroller must scroll
+  // the PAGE, not the carousel. Browsers route a vertical wheel to the
+  // nearest scrollable element, and this track can scroll horizontally, so
+  // without this the wheel slides the carousel sideways (and snap snaps it
+  // back) while the page never moves. `touchAction` only governs touch, so
+  // the earlier touch fix could not help the wheel.
+  // A native non-passive listener is required: React's onWheel cannot
+  // preventDefault reliably here.
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const onWheel = (e: WheelEvent) => {
+      // Predominantly horizontal wheel (incl. Shift+wheel, which browsers
+      // report as deltaX): let the carousel scroll natively.
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      // Vertical wheel: stop the track swallowing it as horizontal scroll
+      // and move the page instead, exactly like a wheel anywhere else.
+      e.preventDefault();
+      const dy =
+        e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY;
+      window.scrollBy({ top: dy, behavior: 'auto' });
+      holdAuto();
+    };
+    track.addEventListener('wheel', onWheel, { passive: false });
+    return () => track.removeEventListener('wheel', onWheel);
+  }, [holdAuto]);
+
   // Mouse drag-to-scroll (touch uses native scrolling + snap). A drag
   // suppresses the card click that would otherwise fire on release.
   //
