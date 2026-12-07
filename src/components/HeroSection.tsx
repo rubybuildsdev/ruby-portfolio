@@ -169,7 +169,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             "Aspiring Full-Stack Web Developer",
             "Interactive 3D WebGL in Three.js",
             "Building with React & Node.js",
-            "Exploring AI & Applied Automations",
+            "Exploring AI & Automation",
           ]}
           typingSpeed={75}
           deletingSpeed={40}
@@ -278,7 +278,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           animate={{ opacity: hasInteracted ? 0 : 0.75 }}
           className="text-white/75 text-xs font-medium mt-6 tracking-wide"
         >
-          Drag words & cards anywhere in the hero — refresh to reset
+          Drag words and cards anywhere in the hero. Refresh to reset
         </motion.p>
 
         {/* Absolute Overlays (Cards, Arrows, Badge) */}
