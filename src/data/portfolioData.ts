@@ -137,6 +137,19 @@ export const portfolioConfig = {
       demoUrl: "",
       image: "/images/projects/litetv-launcher-cover.webp",
       highlight: "D-Pad Navigation & Lite Mode"
+    },
+    {
+      id: "rustclip",
+      title: "RustClip",
+      category: "ANDROID VIDEO EDITOR",
+      tagline: "Open-Source Android Video Editor — Fork of CapCraft",
+      description: "Fork of CapCraft (bearcraft-studios/capcraft-android): a 100% local, open-source Android video editor with a Rust engine and Kotlin/Jetpack Compose UI — multi-track timeline, 80+ filters, on-device auto captions, and 480p–4K export. My contributions focus on playback performance: seek-to-0 on replay, a lighter 270p preview, skipping swscale on skipped frames, and a zero-GPU preview fast path. AGPL-3.0-or-later; credits to upstream CapCraft and Concat.",
+      tags: ["Rust", "Kotlin", "Jetpack Compose", "FFmpeg", "Android"],
+      githubUrl: "https://github.com/rubybuildsdev/RustClip",
+      demoUrl: "",
+      image: "/images/projects/rustclip-cover.webp",
+      badge: "FORK / CONTRIBUTION",
+      highlight: "Playback Performance in Rust + Kotlin"
     }
   ] as Project[],
 
