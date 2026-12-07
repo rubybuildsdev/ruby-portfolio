@@ -5,7 +5,8 @@ export interface Project {
   tagline?: string;
   description: string;
   tags: string[];
-  githubUrl: string;
+  githubUrl?: string;
+  figmaUrl?: string;
   demoUrl?: string;
   image?: string;
   video?: string;
@@ -150,6 +151,18 @@ export const portfolioConfig = {
       image: "/images/projects/rustclip-cover.webp",
       badge: "FORK / CONTRIBUTION",
       highlight: "Playback Performance in Rust + Kotlin"
+    },
+    {
+      id: "kampusreserv",
+      title: "KampusReserv",
+      category: "UI DESIGN",
+      tagline: "Campus Room Booking, Designed in Figma",
+      description: "A Figma UI design for booking campus rooms: sign in with student details, browse rooms, check details and availability, pick a date and time, submit a booking form with an optional letter, then wait for admin confirmation and track it in history. 7 screens, in Indonesian.",
+      tags: ["Figma", "UI/UX", "Mobile Design"],
+      figmaUrl: "https://www.figma.com/design/Gkf9JtEf9trjc95l7zzpXR/KampusReserv",
+      image: "/images/projects/kampusreserv-cover.webp",
+      badge: "COURSEWORK",
+      highlight: "Booking Flow: 7 Screens"
     }
   ] as Project[],
 
