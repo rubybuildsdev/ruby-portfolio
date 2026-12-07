@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { portfolioConfig, type Project } from '../data/portfolioData';
 import { ChevronLeft, ChevronRight, ExternalLink, FolderGit2, Sparkles, X } from 'lucide-react';
@@ -306,7 +306,20 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
   const trackRef = useRef<HTMLDivElement>(null);
   const [autoPaused, setAutoPaused] = useState(reduceMotion);
   const resumeTimerRef = useRef<number | null>(null);
-  const dragRef = useRef({ down: false, startX: 0, startScroll: 0, moved: false });
+  // Transform-based carousel: the track is NOT a scroll container
+  // (overflow-hidden), so a wheel over the cards can never be captured by
+  // it — the page always scrolls natively. See the drag handlers below.
+  const [cardStep, setCardStep] = useState(420);
+  const [dragOffset, setDragOffset] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const dragRef = useRef({
+    down: false,
+    startX: 0,
+    startY: 0,
+    dx: 0,
+    moved: false,
+    locked: false,
+  });
   const draggedRef = useRef(false);
 
   const clearResumeTimer = useCallback(() => {
@@ -337,103 +350,75 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
 
   useEffect(() => clearResumeTimer, [clearResumeTimer]);
 
-  const cardWidth = useCallback(() => {
+  // One card's width + the flex gap: the distance the track translates per card.
+  const measureStep = useCallback(() => {
     const track = trackRef.current;
-    if (!track) return 420;
+    if (!track) return;
     const first = track.querySelector<HTMLElement>('[data-carousel-card]');
-    return first ? first.offsetWidth + 24 : 420;
+    if (first) setCardStep(first.offsetWidth + 24);
   }, []);
 
-  const scrollToIndex = useCallback(
+  // Re-measure after mount, on viewport resize, and when the filter swaps
+  // the cards (card width is responsive: 85vw / 400px / 420px).
+  useLayoutEffect(() => {
+    measureStep();
+    window.addEventListener('resize', measureStep);
+    return () => window.removeEventListener('resize', measureStep);
+  }, [measureStep, activeFilter, filteredProjects.length]);
+
+  // Navigation is a pure index change; the track's translateX follows it
+  // with a CSS transition. No scrollLeft, no scroll-snap, no wheel handler.
+  const goToIndex = useCallback(
     (index: number) => {
-      const track = trackRef.current;
       const count = filteredProjects.length;
-      if (!track || count === 0) return;
+      if (count === 0) return;
       const target = ((index % count) + count) % count;
-      track.scrollTo({ left: target * cardWidth(), behavior: reduceMotion ? 'auto' : 'smooth' });
       setActiveIndex(target);
     },
-    [filteredProjects.length, cardWidth, reduceMotion]
+    [filteredProjects.length]
   );
 
   const goNext = useCallback(() => {
     pauseAuto();
-    scrollToIndex(activeIndex + 1);
-  }, [activeIndex, pauseAuto, scrollToIndex]);
+    goToIndex(activeIndex + 1);
+  }, [activeIndex, pauseAuto, goToIndex]);
 
   const goPrev = useCallback(() => {
     pauseAuto();
-    scrollToIndex(activeIndex - 1);
-  }, [activeIndex, pauseAuto, scrollToIndex]);
+    goToIndex(activeIndex - 1);
+  }, [activeIndex, pauseAuto, goToIndex]);
 
   const selectFilter = useCallback(
     (id: 'all' | ProjectGroup) => {
       setActiveFilter(id);
       setActiveIndex(0);
+      setDragOffset(0);
       pauseAuto();
-      window.setTimeout(() => {
-        trackRef.current?.scrollTo({ left: 0, behavior: 'auto' });
-      }, 0);
     },
     [pauseAuto]
   );
-
-  const handleTrackScroll = useCallback(() => {
-    const track = trackRef.current;
-    if (!track) return;
-    const idx = Math.round(track.scrollLeft / cardWidth());
-    setActiveIndex(Math.max(0, Math.min(filteredProjects.length - 1, idx)));
-  }, [cardWidth, filteredProjects.length]);
 
   // Gentle auto-advance, only while idle and never under reduced motion.
   useEffect(() => {
     if (autoPaused || reduceMotion || filteredProjects.length <= 1) return;
     const timer = window.setInterval(() => {
-      scrollToIndex(activeIndex + 1);
+      goToIndex(activeIndex + 1);
     }, 6500);
     return () => window.clearInterval(timer);
-  }, [autoPaused, reduceMotion, activeIndex, filteredProjects.length, scrollToIndex]);
+  }, [autoPaused, reduceMotion, activeIndex, filteredProjects.length, goToIndex]);
 
-  // Mouse wheel: a vertical wheel over this horizontal scroller must scroll
-  // the PAGE natively. Browsers route a vertical wheel to the nearest
-  // scrollable element, and this track can scroll horizontally, so without
-  // help the wheel slides the carousel sideways (and snap snaps it back)
-  // while the page never moves. `touchAction` only governs touch, so the
-  // earlier touch fix could not help the wheel.
-  //
-  // The previous fix intercepted the wheel (preventDefault + manual
-  // window.scrollBy per event). It worked, but it felt heavy: it killed
-  // the browser's own momentum and smoothing, so scrolling over the cards
-  // felt stiff compared to the rest of the page. So instead, on a
-  // predominantly vertical wheel we briefly take the track out of the
-  // scroll chain (overflow-x: clip) inside the event — before the browser
-  // performs its default scroll — so the page itself scrolls, with full
-  // native momentum. No preventDefault, no manual scrollBy. Overflow is
-  // restored shortly after the wheel stops, so horizontal scrolling,
-  // drag, arrows and dots keep working.
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-    let restoreTimer: number | null = null;
-    const onWheel = (e: WheelEvent) => {
-      // Predominantly horizontal wheel (incl. Shift+wheel, which browsers
-      // report as deltaX): let the carousel scroll natively.
-      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-      track.style.overflowX = 'clip';
-      if (restoreTimer !== null) window.clearTimeout(restoreTimer);
-      restoreTimer = window.setTimeout(() => {
-        track.style.overflowX = '';
-        restoreTimer = null;
-      }, 200);
-    };
-    // Passive: we never preventDefault here, the browser does the scrolling.
-    track.addEventListener('wheel', onWheel, { passive: true });
-    return () => {
-      track.removeEventListener('wheel', onWheel);
-      if (restoreTimer !== null) window.clearTimeout(restoreTimer);
-      track.style.overflowX = '';
-    };
-  }, []);
+  // Mouse wheel: there is deliberately NO wheel handling here. The track
+  // is overflow-hidden, not a scroll container, so a vertical wheel over
+  // the cards goes straight to the page — native momentum, nothing to
+  // intercept. History, so nobody re-adds a "fix" here:
+  // - d5d9a64 intercepted the wheel (preventDefault + manual
+  //   window.scrollBy), which killed the browser's momentum/smoothing.
+  // - fa9327f then toggled overflow-x to 'clip' inside a passive wheel
+  //   listener, but Chrome latches a wheel gesture to the element under
+  //   the cursor before JS runs, and 'clip' makes the latched target
+  //   unscrollable, so the deltas were dropped and the page never moved
+  //   ("macet") — and scrollLeft was reset to 0 each time. Never
+  //   intercept the wheel or mutate overflow mid-gesture again.
 
   // While the PAGE is scrolling, auto-advance stays off completely — the
   // carousel must not steal a card out from under someone who is reading
@@ -456,35 +441,26 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
     };
   }, [holdAuto, reduceMotion]);
 
-  // Mouse drag-to-scroll (touch uses native scrolling + snap). A drag
-  // suppresses the card click that would otherwise fire on release.
-  //
-  // Why the old drag did nothing: the cover <img> inside each card is
-  // natively draggable, so dragging a card started an HTML drag (ghost
-  // image) instead of scrolling the track; the track also never captured
-  // the pointer, so `onPointerLeave` ended the drag mid-gesture, and
-  // `snap-mandatory` fought the manual scrollLeft writes.
+  // Drag-to-change-card for mouse AND touch, driven by pointer events.
+  // The track is not scrollable, so dragging only moves the transform.
+  // Direction lock: a gesture only becomes a drag once it is clearly
+  // horizontal (|dx| > |dy| and > 10px). Until then nothing is prevented
+  // — with touchAction 'pan-y' a vertical gesture is taken over by the
+  // browser as a native page scroll (pointercancel fires and we reset).
+  // A drag suppresses the card click that would otherwise fire on release.
   const onTrackPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === 'touch') return;
-    const track = trackRef.current;
-    if (!track) return;
-    // Stop native image drag / text selection; keep every pointermove
-    // coming to the track even if the pointer leaves it mid-drag.
-    e.preventDefault();
-    try {
-      track.setPointerCapture(e.pointerId);
-    } catch {
-      // Pointer capture is best-effort; dragging still works without it.
-    }
-    // Suspend scroll-snap while dragging, otherwise the browser snaps
-    // the track back while the user is still holding it.
-    track.style.scrollSnapType = 'none';
+    // Mouse only: stop native image drag / text selection. Touch must NOT
+    // be prevented here, or the browser cannot take over a vertical
+    // page scroll.
+    if (e.pointerType === 'mouse') e.preventDefault();
     holdAuto();
     dragRef.current = {
       down: true,
       startX: e.clientX,
-      startScroll: track.scrollLeft,
+      startY: e.clientY,
+      dx: 0,
       moved: false,
+      locked: false,
     };
     draggedRef.current = false;
   };
@@ -494,53 +470,70 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
     const track = trackRef.current;
     if (!drag.down || !track) return;
     const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+    if (!drag.locked) {
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+        drag.locked = true;
+        setIsDragging(true);
+        try {
+          track.setPointerCapture(e.pointerId);
+        } catch {
+          // Pointer capture is best-effort; dragging still works without it.
+        }
+      } else if (Math.abs(dy) > 10) {
+        // Clearly vertical: hand the gesture to the browser's page scroll.
+        drag.down = false;
+        return;
+      } else {
+        return;
+      }
+    }
+    drag.dx = dx;
     if (Math.abs(dx) > 6) {
       drag.moved = true;
       draggedRef.current = true;
     }
-    if (drag.moved) {
-      track.scrollLeft = drag.startScroll - dx;
-    }
+    setDragOffset(dx);
   };
 
-  // Snap to the nearest card from wherever the track stopped.
-  const snapToNearest = useCallback(() => {
-    const track = trackRef.current;
-    if (!track) return;
-    const idx = Math.round(track.scrollLeft / cardWidth());
-    scrollToIndex(idx);
-  }, [cardWidth, scrollToIndex]);
+  // Settle on the nearest card from wherever the drag stopped.
+  const finishDrag = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      const drag = dragRef.current;
+      const wasDown = drag.down;
+      const wasLocked = drag.locked;
+      const wasMoved = drag.moved;
+      const dx = drag.dx;
+      drag.down = false;
+      drag.locked = false;
+      const track = trackRef.current;
+      if (track) {
+        try {
+          track.releasePointerCapture(e.pointerId);
+        } catch {
+          // Already released; ignore.
+        }
+      }
+      if (!wasDown || !wasLocked) return;
+      setIsDragging(false);
+      setDragOffset(0);
+      // A drag past ~60px moves that many cards; otherwise spring back.
+      const steps = Math.abs(dx) > 60 ? Math.round(-dx / cardStep) : 0;
+      if (steps !== 0) goToIndex(activeIndex + steps);
+      if (wasMoved) {
+        pauseAuto();
+        // Keep the flag up through the click event that follows pointerup.
+        // It is cleared by onTrackClickCapture (or, if no click follows,
+        // by this fallback timer) so the next real click works again.
+        window.setTimeout(() => {
+          draggedRef.current = false;
+        }, 150);
+      }
+    },
+    [activeIndex, cardStep, goToIndex, pauseAuto]
+  );
 
-  const onTrackPointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
-    const track = trackRef.current;
-    const wasDrag = dragRef.current.moved;
-    dragRef.current.down = false;
-    if (track) {
-      try {
-        track.releasePointerCapture(e.pointerId);
-      } catch {
-        // Already released; ignore.
-      }
-      // Restore snap for arrows/dots/auto-advance, then settle on the
-      // nearest card. For touch, native scrolling is still settling, so
-      // wait a beat before snapping.
-      track.style.scrollSnapType = '';
-      if (e.pointerType === 'touch') {
-        window.setTimeout(snapToNearest, 120);
-      } else if (wasDrag) {
-        snapToNearest();
-      }
-    }
-    if (wasDrag) {
-      pauseAuto();
-      // Keep the flag up through the click event that follows pointerup.
-      // It is cleared by onTrackClickCapture (or, if no click follows,
-      // by this fallback timer) so the next real click works again.
-      window.setTimeout(() => {
-        draggedRef.current = false;
-      }, 150);
-    }
-  };
+  const onTrackPointerEnd = finishDrag;
 
   const onTrackClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
     if (draggedRef.current) {
@@ -649,22 +642,27 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
         >
           <div
             ref={trackRef}
-            onScroll={handleTrackScroll}
             onPointerDown={onTrackPointerDown}
             onPointerMove={onTrackPointerMove}
             onPointerUp={onTrackPointerEnd}
             onPointerCancel={onTrackPointerEnd}
             onClickCapture={onTrackClickCapture}
-            className="project-carousel flex gap-6 overflow-x-auto snap-x snap-proximity select-none pb-2 -mx-6 md:-mx-10 px-6 md:px-10"
+            className="project-carousel flex gap-6 overflow-hidden select-none pb-2 -mx-6 md:-mx-10 px-6 md:px-10"
             style={{
+              transform: `translateX(${-activeIndex * cardStep + dragOffset}px)`,
+              transition:
+                isDragging || reduceMotion
+                  ? 'none'
+                  : 'transform 500ms cubic-bezier(0.22, 1, 0.36, 1)',
               maskImage:
                 "linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%)",
               WebkitMaskImage:
                 "linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%)",
-              // pan-y: a touch starting on a card can still scroll the page
-              // vertically; pan-x keeps horizontal swipes on the carousel.
-              // The browser direction-locks, so the two never fight.
-              touchAction: 'pan-x pan-y',
+              // pan-y: the browser owns vertical touch scrolling (page
+              // scroll); horizontal pointer moves come to us for the drag.
+              // No wheel handling anywhere: the track is not scrollable,
+              // so a wheel over the cards always scrolls the page natively.
+              touchAction: 'pan-y',
             }}
             role="region"
             aria-roledescription="carousel"
@@ -674,7 +672,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
               <div
                 key={project.id}
                 data-carousel-card
-                className="w-[85vw] sm:w-[400px] lg:w-[420px] shrink-0 snap-start"
+                className="w-[85vw] sm:w-[400px] lg:w-[420px] shrink-0"
               >
                 <ProjectCard
                   project={project}
@@ -706,7 +704,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                     aria-label={`Go to ${project.title}`}
                     onClick={() => {
                       pauseAuto();
-                      scrollToIndex(index);
+                      goToIndex(index);
                     }}
                     className={`min-w-[12px] min-h-[12px] rounded-full transition-all cursor-pointer ${
                       index === activeIndex

@@ -188,9 +188,11 @@ html.lite-mode {
   }
 }
 
-/* Featured Projects carousel: a manual scroll-snap strip (the old auto marquee
-   was removed). The scrollbar is hidden because the arrows, dots and drag are
-   the navigation. The tech-stack marquee elsewhere is untouched. */
+/* Featured Projects carousel: a transform-driven strip, not a scroll
+   container (overflow-hidden) — that is what keeps a wheel over the cards
+   scrolling the page natively instead of being trapped by the track.
+   The old auto marquee was removed; arrows, dots and drag are the
+   navigation. The tech-stack marquee elsewhere is untouched. */
 .project-carousel {
   scrollbar-width: none;
   -ms-overflow-style: none;
