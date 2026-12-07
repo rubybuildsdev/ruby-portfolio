@@ -158,7 +158,7 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
             <div className="text-[#CCFF00] font-bold">AVAILABLE COMMANDS:</div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-white/80">
               <div>
-                <span className="text-sky-400 font-bold">about</span> : Developer summary & mindset
+                <span className="text-sky-400 font-bold">about</span> : Developer summary
               </div>
               <div>
                 <span className="text-sky-400 font-bold">skills</span> : Tech stack breakdown
@@ -203,7 +203,7 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
         type: 'output',
         content: (
           <div className="space-y-1.5 py-1 text-xs md:text-sm font-mono text-white/90">
-            <div className="text-[#CCFF00] font-bold">{portfolioConfig.name} — Full-Stack Developer</div>
+            <div className="text-[#CCFF00] font-bold">{portfolioConfig.name}: Full-Stack Developer</div>
             <div className="text-white/70">
               Web developer from Indonesia. Building clean web apps, 3D simulations in Three.js, and practical AI tools.
             </div>
@@ -337,7 +337,7 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
         type: 'json',
         content: (
           <div className="py-2 text-xs font-mono bg-black/60 p-3 rounded-xl border border-white/10 overflow-x-auto">
-            <div className="text-emerald-400 mb-1">HTTP/2 200 OK — content-type: application/json</div>
+            <div className="text-emerald-400 mb-1">HTTP/2 200 OK, content-type: application/json</div>
             <pre className="text-[#CCFF00]">
               {JSON.stringify(payload, null, 2)}
             </pre>
@@ -609,7 +609,7 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
             </h2>
           </div>
           <p className="text-white/70 max-w-md text-sm md:text-base font-medium">
-            An interactive console to test and explore my workflow directly. Run commands, inspect JSON payloads, or test for developer easter eggs.
+            An interactive console for my workflow. Run commands, inspect JSON payloads, or look for developer easter eggs.
           </p>
         </motion.div>
 
