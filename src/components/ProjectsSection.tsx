@@ -359,14 +359,14 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
           <div>
             <div className="inline-flex items-center gap-1.5 text-[#CCFF00] font-black text-xs uppercase tracking-wider mb-2">
               <Sparkles className="w-4 h-4 animate-spin" style={{ animationDuration: '6s' }} aria-hidden="true" />
-              <span>Battle-Tested & Explorations</span>
+              <span>Projects & Explorations</span>
             </div>
             <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tight text-white">
               FEATURED PROJECTS
             </h2>
           </div>
           <p className="text-white/85 max-w-md text-sm md:text-base font-medium">
-            Real code running in the wild. Click any card for full architecture details, or jump straight to the repo.
+            Real code you can run and read. Click any card for the details, or go straight to the repo.
           </p>
         </motion.div>
 
