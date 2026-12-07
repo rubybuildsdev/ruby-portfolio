@@ -8,6 +8,7 @@ export interface Project {
   githubUrl?: string;
   figmaUrl?: string;
   demoUrl?: string;
+  group?: 'web' | 'android' | 'design';
   image?: string;
   video?: string;
   badge?: string;
@@ -87,23 +88,25 @@ export const portfolioConfig = {
   ],
 
   projects: [
-    {
-      id: "pink-outdoor",
-      title: "Pink Outdoor",
-      category: "FULLSTACK SYSTEM",
-      tagline: "Outdoor Equipment Rental Management System",
-      description: "A web-based equipment rental system handling bookings, gear availability, payment workflows, and administrative control with transactional integrity.",
-      tags: ["PHP Native", "MySQL", "Bootstrap", "Google OAuth 2.0", "SweetAlert2"],
-      githubUrl: "https://github.com/rubybuildsdev/pink-outdoor",
-      demoUrl: "https://pinkoutdoor.freedev.app/",
-      image: "/images/projects/pink-outdoor/project-1-cover.webp",
-      badge: "FEATURED",
-      highlight: "State Machine & Booking Verification"
+{
+      id: "voxa-studio",
+      title: "Voxa Studio",
+      category: "AI VIDEO PRODUCTION",
+      group: "web",
+      tagline: "AI Faceless Video Production Engine",
+      description: "Full-stack AI studio for faceless video production: generates titles and scripts with Gemini, text-to-speech, transcription, and a live SSE pipeline, with a FastAPI backend and React studio UI.",
+      tags: ["Python", "FastAPI", "React", "TypeScript", "Gemini API", "TTS"],
+      githubUrl: "https://github.com/rubybuildsdev/voxa-studio",
+      demoUrl: "",
+      image: "/images/projects/voice-generator.webp",
+      badge: "AI INTEGRATION",
+      highlight: "Gemini Script + TTS Pipeline"
     },
-    {
+{
       id: "cube-solver",
       title: "CubeSolver 3D",
       category: "INTERACTIVE 3D",
+      group: "web",
       tagline: "Interactive 3D Rubik's Cube Simulator & Solver",
       description: "A 3D cube simulation built with Three.js. It uses the Kociemba Two-Phase algorithm to find near-optimal solutions of around 20 moves.",
       tags: ["React", "Three.js", "Tailwind CSS", "Vite", "Vitest"],
@@ -114,23 +117,25 @@ export const portfolioConfig = {
       badge: "FEATURED",
       highlight: "Kociemba Two-Phase Algorithm in WebGL"
     },
-    {
-      id: "voxa-studio",
-      title: "Voxa Studio",
-      category: "AI VIDEO PRODUCTION",
-      tagline: "AI Faceless Video Production Engine",
-      description: "Full-stack AI studio for faceless video production: generates titles and scripts with Gemini, text-to-speech, transcription, and a live SSE pipeline, with a FastAPI backend and React studio UI.",
-      tags: ["Python", "FastAPI", "React", "TypeScript", "Gemini API", "TTS"],
-      githubUrl: "https://github.com/rubybuildsdev/voxa-studio",
-      demoUrl: "",
-      image: "/images/projects/voice-generator.webp",
-      badge: "AI INTEGRATION",
-      highlight: "Gemini Script + TTS Pipeline"
+{
+      id: "pink-outdoor",
+      title: "Pink Outdoor",
+      category: "FULLSTACK SYSTEM",
+      group: "web",
+      tagline: "Outdoor Equipment Rental Management System",
+      description: "A web-based equipment rental system handling bookings, gear availability, payment workflows, and administrative control with transactional integrity.",
+      tags: ["PHP Native", "MySQL", "Bootstrap", "Google OAuth 2.0", "SweetAlert2"],
+      githubUrl: "https://github.com/rubybuildsdev/pink-outdoor",
+      demoUrl: "https://pinkoutdoor.freedev.app/",
+      image: "/images/projects/pink-outdoor/project-1-cover.webp",
+      badge: "FEATURED",
+      highlight: "State Machine & Booking Verification"
     },
-    {
+{
       id: "litetv-launcher",
       title: "LiteTV Launcher",
       category: "ANDROID TV",
+      group: "android",
       tagline: "Lightweight Android TV Launcher",
       description: "A D-Pad-friendly Android TV launcher for low-spec TVs (1-2 GB RAM): live clock and weather, app dock, recent apps, and favourite YouTube channels via RSS, with an automatic Lite Mode. Built with React, TypeScript, Vite, Tailwind CSS, and Capacitor 8.",
       tags: ["React", "TypeScript", "Tailwind CSS", "Vite", "Capacitor 8", "Android TV"],
@@ -139,10 +144,11 @@ export const portfolioConfig = {
       image: "/images/projects/litetv-launcher-cover.webp",
       highlight: "D-Pad Navigation & Lite Mode"
     },
-    {
+{
       id: "rustclip",
       title: "RustClip",
       category: "ANDROID VIDEO EDITOR",
+      group: "android",
       tagline: "Open-Source Android Video Editor (Fork of CapCraft)",
       description: "Fork of CapCraft (bearcraft-studios/capcraft-android): a 100% local, open-source Android video editor with a Rust engine and Kotlin/Jetpack Compose UI, with a multi-track timeline, 80+ filters, on-device auto captions, and 480p-4K export. My contributions focus on playback performance: seek-to-0 on replay, a lighter 270p preview, skipping swscale on skipped frames, and a zero-GPU preview fast path. AGPL-3.0-or-later; credits to upstream CapCraft and Concat.",
       tags: ["Rust", "Kotlin", "Jetpack Compose", "FFmpeg", "Android"],
@@ -152,10 +158,11 @@ export const portfolioConfig = {
       badge: "FORK / CONTRIBUTION",
       highlight: "Playback Performance in Rust + Kotlin"
     },
-    {
+{
       id: "kampusreserv",
       title: "KampusReserv",
       category: "UI DESIGN",
+      group: "design",
       tagline: "Campus Room Booking, Designed in Figma",
       description: "A Figma UI design for booking campus rooms: sign in with student details, browse rooms, check details and availability, pick a date and time, submit a booking form with an optional letter, then wait for admin confirmation and track it in history. 7 screens, in Indonesian.",
       tags: ["Figma", "UI/UX", "Mobile Design"],
