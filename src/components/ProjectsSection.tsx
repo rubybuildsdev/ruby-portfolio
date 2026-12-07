@@ -77,6 +77,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
         loop
         muted
         playsInline
+        draggable={false}
         preload="metadata"
         aria-label={project.title}
         className="w-full h-full object-cover object-top group-hover/img:scale-108 transition-transform duration-700 ease-out"
@@ -85,6 +86,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
       <img
         src={project.image}
         alt={project.title}
+        draggable={false}
         className="w-full h-full object-cover object-top group-hover/img:scale-108 transition-transform duration-700 ease-out"
         loading="lazy"
         decoding="async"
@@ -443,14 +445,34 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
     return () => window.clearInterval(timer);
   }, [autoPaused, reduceMotion, activeIndex, filteredProjects.length, scrollToIndex]);
 
-  // Mouse drag-to-scroll (touch uses native scrolling). A drag suppresses the
-  // card click that would otherwise fire on release.
+  // Mouse drag-to-scroll (touch uses native scrolling + snap). A drag
+  // suppresses the card click that would otherwise fire on release.
+  //
+  // Why the old drag did nothing: the cover <img> inside each card is
+  // natively draggable, so dragging a card started an HTML drag (ghost
+  // image) instead of scrolling the track; the track also never captured
+  // the pointer, so `onPointerLeave` ended the drag mid-gesture, and
+  // `snap-mandatory` fought the manual scrollLeft writes.
   const onTrackPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === 'touch') return;
+    const track = trackRef.current;
+    if (!track) return;
+    // Stop native image drag / text selection; keep every pointermove
+    // coming to the track even if the pointer leaves it mid-drag.
+    e.preventDefault();
+    try {
+      track.setPointerCapture(e.pointerId);
+    } catch {
+      // Pointer capture is best-effort; dragging still works without it.
+    }
+    // Suspend scroll-snap while dragging, otherwise the browser snaps
+    // the track back while the user is still holding it.
+    track.style.scrollSnapType = 'none';
+    holdAuto();
     dragRef.current = {
       down: true,
       startX: e.clientX,
-      startScroll: trackRef.current?.scrollLeft ?? 0,
+      startScroll: track.scrollLeft,
       moved: false,
     };
     draggedRef.current = false;
@@ -470,22 +492,54 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
     }
   };
 
-  const onTrackPointerEnd = () => {
-    if (dragRef.current.moved) {
+  // Snap to the nearest card from wherever the track stopped.
+  const snapToNearest = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const idx = Math.round(track.scrollLeft / cardWidth());
+    scrollToIndex(idx);
+  }, [cardWidth, scrollToIndex]);
+
+  const onTrackPointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    const track = trackRef.current;
+    const wasDrag = dragRef.current.moved;
+    dragRef.current.down = false;
+    if (track) {
+      try {
+        track.releasePointerCapture(e.pointerId);
+      } catch {
+        // Already released; ignore.
+      }
+      // Restore snap for arrows/dots/auto-advance, then settle on the
+      // nearest card. For touch, native scrolling is still settling, so
+      // wait a beat before snapping.
+      track.style.scrollSnapType = '';
+      if (e.pointerType === 'touch') {
+        window.setTimeout(snapToNearest, 120);
+      } else if (wasDrag) {
+        snapToNearest();
+      }
+    }
+    if (wasDrag) {
       pauseAuto();
-      // Keep the flag up through the click event that follows pointerup,
-      // then clear it so the next real click works again.
+      // Keep the flag up through the click event that follows pointerup.
+      // It is cleared by onTrackClickCapture (or, if no click follows,
+      // by this fallback timer) so the next real click works again.
       window.setTimeout(() => {
         draggedRef.current = false;
-      }, 0);
+      }, 150);
     }
-    dragRef.current.down = false;
   };
 
   const onTrackClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
     if (draggedRef.current) {
       e.preventDefault();
       e.stopPropagation();
+      // The click that follows a drag has now been swallowed; clear the
+      // flag so the next genuine click opens the modal.
+      window.setTimeout(() => {
+        draggedRef.current = false;
+      }, 0);
     }
   };
 
@@ -576,15 +630,15 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             onPointerDown={onTrackPointerDown}
             onPointerMove={onTrackPointerMove}
             onPointerUp={onTrackPointerEnd}
-            onPointerLeave={onTrackPointerEnd}
+            onPointerCancel={onTrackPointerEnd}
             onClickCapture={onTrackClickCapture}
-            className="project-carousel flex gap-6 overflow-x-auto snap-x snap-mandatory pb-2 -mx-6 md:-mx-10 px-6 md:px-10"
+            className="project-carousel flex gap-6 overflow-x-auto snap-x snap-mandatory select-none pb-2 -mx-6 md:-mx-10 px-6 md:px-10"
             style={{
               maskImage:
                 "linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%)",
               WebkitMaskImage:
                 "linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%)",
-              touchAction: 'pan-x pan-y',
+              touchAction: 'pan-x',
             }}
             role="region"
             aria-roledescription="carousel"
