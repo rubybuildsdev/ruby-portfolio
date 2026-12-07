@@ -81,7 +81,7 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({ theme = 'classic' 
         {/* Top Sticker Badge */}
         <div className="inline-flex items-center gap-2 bg-[#CCFF00] text-black font-black text-[11px] sm:text-xs px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full uppercase tracking-wider mb-6 rotate-[-2deg] shadow-lg max-w-[calc(100vw-2rem)] text-center">
           <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span className="truncate sm:overflow-visible">Open for mentorship, code reviews & cool projects (or memes)</span>
+          <span className="truncate sm:overflow-visible">Learning in public, open to feedback and small collaborations</span>
         </div>
 
         {/* Big Heading */}
