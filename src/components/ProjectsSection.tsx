@@ -640,20 +640,15 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             pauseAuto(5000);
           }}
         >
+          {/* Viewport and track are SEPARATE elements on purpose. In
+              3a5af09 they were one element: translating it moved the
+              overflow-hidden clipping window along with the cards, so
+              after the first step the active card was cut mid-word and
+              the right side of the section went empty. The viewport
+              stays put; only the inner track moves. */}
           <div
-            ref={trackRef}
-            onPointerDown={onTrackPointerDown}
-            onPointerMove={onTrackPointerMove}
-            onPointerUp={onTrackPointerEnd}
-            onPointerCancel={onTrackPointerEnd}
-            onClickCapture={onTrackClickCapture}
-            className="project-carousel flex gap-6 overflow-hidden select-none pb-2 -mx-6 md:-mx-10 px-6 md:px-10"
+            className="project-carousel overflow-hidden select-none pb-2 -mx-6 md:-mx-10 px-6 md:px-10"
             style={{
-              transform: `translateX(${-activeIndex * cardStep + dragOffset}px)`,
-              transition:
-                isDragging || reduceMotion
-                  ? 'none'
-                  : 'transform 500ms cubic-bezier(0.22, 1, 0.36, 1)',
               maskImage:
                 "linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%)",
               WebkitMaskImage:
@@ -668,20 +663,37 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             aria-roledescription="carousel"
             aria-label="Featured projects"
           >
-            {filteredProjects.map((project, index) => (
-              <div
-                key={project.id}
-                data-carousel-card
-                className="w-[85vw] sm:w-[400px] lg:w-[420px] shrink-0"
-              >
-                <ProjectCard
-                  project={project}
-                  index={index}
-                  skipVideo={skipVideo}
-                  onSelect={openModal}
-                />
-              </div>
-            ))}
+            <div
+              ref={trackRef}
+              onPointerDown={onTrackPointerDown}
+              onPointerMove={onTrackPointerMove}
+              onPointerUp={onTrackPointerEnd}
+              onPointerCancel={onTrackPointerEnd}
+              onClickCapture={onTrackClickCapture}
+              className="flex gap-6 select-none"
+              style={{
+                transform: `translateX(${-activeIndex * cardStep + dragOffset}px)`,
+                transition:
+                  isDragging || reduceMotion
+                    ? 'none'
+                    : 'transform 500ms cubic-bezier(0.22, 1, 0.36, 1)',
+              }}
+            >
+              {filteredProjects.map((project, index) => (
+                <div
+                  key={project.id}
+                  data-carousel-card
+                  className="w-[85vw] sm:w-[400px] lg:w-[420px] shrink-0"
+                >
+                  <ProjectCard
+                    project={project}
+                    index={index}
+                    skipVideo={skipVideo}
+                    onSelect={openModal}
+                  />
+                </div>
+              ))}
+            </div>
           </div>
 
           {filteredProjects.length > 1 && (
