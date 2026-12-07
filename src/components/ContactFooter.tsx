@@ -86,7 +86,7 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({ theme = 'classic' 
 
         {/* Big Heading */}
         <h2 className="text-3xl md:text-6xl font-black uppercase tracking-tight text-white mb-4">
-          LET'S BUILD SOMETHING THAT DOESN'T CRASH
+          Let's build something together
         </h2>
         <p className="text-white/90 font-medium text-sm md:text-lg max-w-xl mx-auto mb-10">
           Got feedback on my code, advice on what to learn next, or want to debate tabs vs. spaces? My inbox is always open. Let's talk tech.
