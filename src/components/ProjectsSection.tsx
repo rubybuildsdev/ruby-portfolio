@@ -395,31 +395,66 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
   }, [autoPaused, reduceMotion, activeIndex, filteredProjects.length, scrollToIndex]);
 
   // Mouse wheel: a vertical wheel over this horizontal scroller must scroll
-  // the PAGE, not the carousel. Browsers route a vertical wheel to the
-  // nearest scrollable element, and this track can scroll horizontally, so
-  // without this the wheel slides the carousel sideways (and snap snaps it
-  // back) while the page never moves. `touchAction` only governs touch, so
-  // the earlier touch fix could not help the wheel.
-  // A native non-passive listener is required: React's onWheel cannot
-  // preventDefault reliably here.
+  // the PAGE natively. Browsers route a vertical wheel to the nearest
+  // scrollable element, and this track can scroll horizontally, so without
+  // help the wheel slides the carousel sideways (and snap snaps it back)
+  // while the page never moves. `touchAction` only governs touch, so the
+  // earlier touch fix could not help the wheel.
+  //
+  // The previous fix intercepted the wheel (preventDefault + manual
+  // window.scrollBy per event). It worked, but it felt heavy: it killed
+  // the browser's own momentum and smoothing, so scrolling over the cards
+  // felt stiff compared to the rest of the page. So instead, on a
+  // predominantly vertical wheel we briefly take the track out of the
+  // scroll chain (overflow-x: clip) inside the event — before the browser
+  // performs its default scroll — so the page itself scrolls, with full
+  // native momentum. No preventDefault, no manual scrollBy. Overflow is
+  // restored shortly after the wheel stops, so horizontal scrolling,
+  // drag, arrows and dots keep working.
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
+    let restoreTimer: number | null = null;
     const onWheel = (e: WheelEvent) => {
       // Predominantly horizontal wheel (incl. Shift+wheel, which browsers
       // report as deltaX): let the carousel scroll natively.
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-      // Vertical wheel: stop the track swallowing it as horizontal scroll
-      // and move the page instead, exactly like a wheel anywhere else.
-      e.preventDefault();
-      const dy =
-        e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY;
-      window.scrollBy({ top: dy, behavior: 'auto' });
-      holdAuto();
+      track.style.overflowX = 'clip';
+      if (restoreTimer !== null) window.clearTimeout(restoreTimer);
+      restoreTimer = window.setTimeout(() => {
+        track.style.overflowX = '';
+        restoreTimer = null;
+      }, 200);
     };
-    track.addEventListener('wheel', onWheel, { passive: false });
-    return () => track.removeEventListener('wheel', onWheel);
-  }, [holdAuto]);
+    // Passive: we never preventDefault here, the browser does the scrolling.
+    track.addEventListener('wheel', onWheel, { passive: true });
+    return () => {
+      track.removeEventListener('wheel', onWheel);
+      if (restoreTimer !== null) window.clearTimeout(restoreTimer);
+      track.style.overflowX = '';
+    };
+  }, []);
+
+  // While the PAGE is scrolling, auto-advance stays off completely — the
+  // carousel must not steal a card out from under someone who is reading
+  // past it. It only resumes after 10s with no page scroll at all, and
+  // never while the pointer or focus is still on the carousel.
+  const carouselActiveRef = useRef(false);
+  useEffect(() => {
+    let idleTimer: number | null = null;
+    const onPageScroll = () => {
+      holdAuto();
+      if (idleTimer !== null) window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(() => {
+        if (!carouselActiveRef.current && !reduceMotion) setAutoPaused(false);
+      }, 10000);
+    };
+    window.addEventListener('scroll', onPageScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onPageScroll);
+      if (idleTimer !== null) window.clearTimeout(idleTimer);
+    };
+  }, [holdAuto, reduceMotion]);
 
   // Mouse drag-to-scroll (touch uses native scrolling + snap). A drag
   // suppresses the card click that would otherwise fire on release.
@@ -595,10 +630,22 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
         {/* Projects carousel — manual controls; gentle auto-advance only while idle */}
         <div
           className="relative"
-          onMouseEnter={holdAuto}
-          onMouseLeave={() => pauseAuto(5000)}
-          onFocusCapture={holdAuto}
-          onBlurCapture={() => pauseAuto(5000)}
+          onMouseEnter={() => {
+            carouselActiveRef.current = true;
+            holdAuto();
+          }}
+          onMouseLeave={() => {
+            carouselActiveRef.current = false;
+            pauseAuto(5000);
+          }}
+          onFocusCapture={() => {
+            carouselActiveRef.current = true;
+            holdAuto();
+          }}
+          onBlurCapture={() => {
+            carouselActiveRef.current = false;
+            pauseAuto(5000);
+          }}
         >
           <div
             ref={trackRef}
@@ -608,7 +655,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             onPointerUp={onTrackPointerEnd}
             onPointerCancel={onTrackPointerEnd}
             onClickCapture={onTrackClickCapture}
-            className="project-carousel flex gap-6 overflow-x-auto snap-x snap-mandatory select-none pb-2 -mx-6 md:-mx-10 px-6 md:px-10"
+            className="project-carousel flex gap-6 overflow-x-auto snap-x snap-proximity select-none pb-2 -mx-6 md:-mx-10 px-6 md:px-10"
             style={{
               maskImage:
                 "linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%)",
