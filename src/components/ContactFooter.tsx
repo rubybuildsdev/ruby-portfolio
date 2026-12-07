@@ -89,7 +89,7 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({ theme = 'classic' 
           LET'S BUILD SOMETHING THAT DOESN'T CRASH
         </h2>
         <p className="text-white/90 font-medium text-sm md:text-lg max-w-xl mx-auto mb-10">
-          Got feedback on my code, advice for an ambitious developer, or want to debate tabs vs. spaces? My inbox is always open. Let's talk tech.
+          Got feedback on my code, advice on what to learn next, or want to debate tabs vs. spaces? My inbox is always open. Let's talk tech.
         </p>
 
         {/* Action Buttons */}
