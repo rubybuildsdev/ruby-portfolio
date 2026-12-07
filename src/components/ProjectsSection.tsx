@@ -236,6 +236,17 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                   <span>Code</span>
                 </a>
               </>
+            ) : project.figmaUrl ? (
+              <a
+                href={project.figmaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="min-h-[44px] flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white text-black font-black text-xs sm:text-sm hover:bg-[#CCFF00] transition-colors shadow-md"
+              >
+                <ExternalLink className="w-4 h-4" />
+                <span>View in Figma</span>
+              </a>
             ) : (
               <a
                 href={project.githubUrl}
@@ -532,15 +543,28 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                     <span>Open Live Demo</span>
                   </a>
                 )}
-                <a
-                  href={selectedProject.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="min-h-[44px] flex-1 flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-white text-black font-black text-sm hover:bg-[#CCFF00] transition-colors"
-                >
-                  <Github className="w-4 h-4" />
-                  <span>View Source Code</span>
-                </a>
+                {selectedProject.figmaUrl && (
+                  <a
+                    href={selectedProject.figmaUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-h-[44px] flex-1 flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-white text-black font-black text-sm hover:bg-[#CCFF00] transition-colors"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                    <span>View in Figma</span>
+                  </a>
+                )}
+                {selectedProject.githubUrl && (
+                  <a
+                    href={selectedProject.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-h-[44px] flex-1 flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-white text-black font-black text-sm hover:bg-[#CCFF00] transition-colors"
+                  >
+                    <Github className="w-4 h-4" />
+                    <span>View Source Code</span>
+                  </a>
+                )}
               </div>
               </div>
             </motion.div>
