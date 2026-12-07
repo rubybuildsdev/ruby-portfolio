@@ -35,7 +35,7 @@ export const JourneySection: React.FC = () => {
             MY JOURNEY SO FAR
           </h2>
           <p className="text-neutral-700 font-semibold text-sm md:text-base max-w-lg mx-auto mt-2">
-            No overnight shortcuts, no guru bootcamps — just building small things daily, breaking them, and figuring out why.
+            I build small things daily, break them, and figure out why.
           </p>
         </motion.div>
 
