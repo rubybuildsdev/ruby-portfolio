@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { portfolioConfig, type Project } from '../data/portfolioData';
-import { ExternalLink, FolderGit2, Sparkles, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ExternalLink, FolderGit2, Sparkles, X } from 'lucide-react';
 import { GithubIcon as Github } from './Icons';
 import { playModalOpenSound } from '../lib/soundFx';
 
@@ -339,6 +339,156 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
     };
   }, [selectedProject, closeModal]);
 
+  // --- Category filter + manual carousel (replaces the auto marquee) ---
+  type ProjectGroup = 'web' | 'android' | 'design';
+  const FILTERS: { id: 'all' | ProjectGroup; label: string }[] = [
+    { id: 'all', label: 'All' },
+    { id: 'web', label: 'Web' },
+    { id: 'android', label: 'Android' },
+    { id: 'design', label: 'Design' },
+  ];
+  const [activeFilter, setActiveFilter] = useState<'all' | ProjectGroup>('all');
+  const filteredProjects = portfolioConfig.projects.filter((project) =>
+    activeFilter === 'all' ? true : project.group === activeFilter
+  );
+  const [activeIndex, setActiveIndex] = useState(0);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [autoPaused, setAutoPaused] = useState(reduceMotion);
+  const resumeTimerRef = useRef<number | null>(null);
+  const dragRef = useRef({ down: false, startX: 0, startScroll: 0, moved: false });
+  const draggedRef = useRef(false);
+
+  const clearResumeTimer = useCallback(() => {
+    if (resumeTimerRef.current !== null) {
+      window.clearTimeout(resumeTimerRef.current);
+      resumeTimerRef.current = null;
+    }
+  }, []);
+
+  // Hold auto-advance while the user is hovering / focused on the carousel.
+  const holdAuto = useCallback(() => {
+    clearResumeTimer();
+    setAutoPaused(true);
+  }, [clearResumeTimer]);
+
+  // Pause auto-advance, then resume after a clear idle gap.
+  const pauseAuto = useCallback(
+    (resumeAfterMs = 10000) => {
+      clearResumeTimer();
+      setAutoPaused(true);
+      if (reduceMotion) return;
+      resumeTimerRef.current = window.setTimeout(() => {
+        setAutoPaused(false);
+      }, resumeAfterMs);
+    },
+    [clearResumeTimer, reduceMotion]
+  );
+
+  useEffect(() => clearResumeTimer, [clearResumeTimer]);
+
+  const cardWidth = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return 420;
+    const first = track.querySelector<HTMLElement>('[data-carousel-card]');
+    return first ? first.offsetWidth + 24 : 420;
+  }, []);
+
+  const scrollToIndex = useCallback(
+    (index: number) => {
+      const track = trackRef.current;
+      const count = filteredProjects.length;
+      if (!track || count === 0) return;
+      const target = ((index % count) + count) % count;
+      track.scrollTo({ left: target * cardWidth(), behavior: reduceMotion ? 'auto' : 'smooth' });
+      setActiveIndex(target);
+    },
+    [filteredProjects.length, cardWidth, reduceMotion]
+  );
+
+  const goNext = useCallback(() => {
+    pauseAuto();
+    scrollToIndex(activeIndex + 1);
+  }, [activeIndex, pauseAuto, scrollToIndex]);
+
+  const goPrev = useCallback(() => {
+    pauseAuto();
+    scrollToIndex(activeIndex - 1);
+  }, [activeIndex, pauseAuto, scrollToIndex]);
+
+  const selectFilter = useCallback(
+    (id: 'all' | ProjectGroup) => {
+      setActiveFilter(id);
+      setActiveIndex(0);
+      pauseAuto();
+      window.setTimeout(() => {
+        trackRef.current?.scrollTo({ left: 0, behavior: 'auto' });
+      }, 0);
+    },
+    [pauseAuto]
+  );
+
+  const handleTrackScroll = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const idx = Math.round(track.scrollLeft / cardWidth());
+    setActiveIndex(Math.max(0, Math.min(filteredProjects.length - 1, idx)));
+  }, [cardWidth, filteredProjects.length]);
+
+  // Gentle auto-advance, only while idle and never under reduced motion.
+  useEffect(() => {
+    if (autoPaused || reduceMotion || filteredProjects.length <= 1) return;
+    const timer = window.setInterval(() => {
+      scrollToIndex(activeIndex + 1);
+    }, 6500);
+    return () => window.clearInterval(timer);
+  }, [autoPaused, reduceMotion, activeIndex, filteredProjects.length, scrollToIndex]);
+
+  // Mouse drag-to-scroll (touch uses native scrolling). A drag suppresses the
+  // card click that would otherwise fire on release.
+  const onTrackPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch') return;
+    dragRef.current = {
+      down: true,
+      startX: e.clientX,
+      startScroll: trackRef.current?.scrollLeft ?? 0,
+      moved: false,
+    };
+    draggedRef.current = false;
+  };
+
+  const onTrackPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    const track = trackRef.current;
+    if (!drag.down || !track) return;
+    const dx = e.clientX - drag.startX;
+    if (Math.abs(dx) > 6) {
+      drag.moved = true;
+      draggedRef.current = true;
+    }
+    if (drag.moved) {
+      track.scrollLeft = drag.startScroll - dx;
+    }
+  };
+
+  const onTrackPointerEnd = () => {
+    if (dragRef.current.moved) {
+      pauseAuto();
+      // Keep the flag up through the click event that follows pointerup,
+      // then clear it so the next real click works again.
+      window.setTimeout(() => {
+        draggedRef.current = false;
+      }, 0);
+    }
+    dragRef.current.down = false;
+  };
+
+  const onTrackClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (draggedRef.current) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
+
   return (
     <section
       id="projects"
@@ -377,30 +527,78 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             </h2>
           </div>
           <p className="text-white/85 max-w-md text-sm md:text-base font-medium">
-            Real code you can run and read. Click any card for the details, or go straight to the repo.
+            Browse by category, then click any card for the details — or go straight to the repo or Figma file.
           </p>
         </motion.div>
 
-        {/* Projects Marquee — cards slide sideways automatically, pause on hover */}
+        {/* Category filters */}
         <div
-          className="project-marquee relative overflow-hidden -mx-6 md:-mx-10 px-6 md:px-10"
-          style={{
-            maskImage:
-              "linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%)",
-            WebkitMaskImage:
-              "linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%)",
-          }}
+          className="flex flex-wrap items-center gap-2 mb-8"
+          role="tablist"
+          aria-label="Filter projects by category"
         >
-          <div className="project-marquee-track flex w-max py-2">
-            {[...portfolioConfig.projects, ...portfolioConfig.projects].map((project, index) => (
+          {FILTERS.map((filter) => {
+            const count =
+              filter.id === 'all'
+                ? portfolioConfig.projects.length
+                : portfolioConfig.projects.filter((project) => project.group === filter.id).length;
+            const isActive = activeFilter === filter.id;
+            return (
+              <button
+                key={filter.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => selectFilter(filter.id)}
+                className={`min-h-[44px] px-4 py-2 rounded-full text-xs sm:text-sm font-black uppercase tracking-wider border-2 transition-colors cursor-pointer ${
+                  isActive
+                    ? 'bg-[#CCFF00] text-black border-[#CCFF00]'
+                    : 'bg-white/10 text-white border-white/25 hover:border-[#CCFF00] hover:text-[#CCFF00]'
+                }`}
+              >
+                {filter.label} ({count})
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Projects carousel — manual controls; gentle auto-advance only while idle */}
+        <div
+          className="relative"
+          onMouseEnter={holdAuto}
+          onMouseLeave={() => pauseAuto(5000)}
+          onFocusCapture={holdAuto}
+          onBlurCapture={() => pauseAuto(5000)}
+        >
+          <div
+            ref={trackRef}
+            onScroll={handleTrackScroll}
+            onPointerDown={onTrackPointerDown}
+            onPointerMove={onTrackPointerMove}
+            onPointerUp={onTrackPointerEnd}
+            onPointerLeave={onTrackPointerEnd}
+            onClickCapture={onTrackClickCapture}
+            className="project-carousel flex gap-6 overflow-x-auto snap-x snap-mandatory pb-2 -mx-6 md:-mx-10 px-6 md:px-10"
+            style={{
+              maskImage:
+                "linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%)",
+              WebkitMaskImage:
+                "linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%)",
+              touchAction: 'pan-x pan-y',
+            }}
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Featured projects"
+          >
+            {filteredProjects.map((project, index) => (
               <div
-                key={`${project.id}-${index}`}
-                aria-hidden={index >= portfolioConfig.projects.length || undefined}
-                className="w-[85vw] sm:w-[400px] lg:w-[420px] shrink-0 pr-6 md:pr-8"
+                key={project.id}
+                data-carousel-card
+                className="w-[85vw] sm:w-[400px] lg:w-[420px] shrink-0 snap-start"
               >
                 <ProjectCard
                   project={project}
-                  index={index % portfolioConfig.projects.length}
+                  index={index}
                   skipVideo={skipVideo}
                   enable3D={enable3D}
                   onSelect={openModal}
@@ -408,6 +606,47 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
               </div>
             ))}
           </div>
+
+          {filteredProjects.length > 1 && (
+            <div className="flex items-center justify-between mt-6 gap-4">
+              <button
+                type="button"
+                onClick={goPrev}
+                aria-label="Previous project"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white/10 border-2 border-white/25 text-white hover:bg-[#CCFF00] hover:text-black hover:border-[#CCFF00] transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+              </button>
+              <div className="flex items-center gap-2" role="tablist" aria-label="Choose project">
+                {filteredProjects.map((project, index) => (
+                  <button
+                    key={project.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={index === activeIndex}
+                    aria-label={`Go to ${project.title}`}
+                    onClick={() => {
+                      pauseAuto();
+                      scrollToIndex(index);
+                    }}
+                    className={`min-w-[12px] min-h-[12px] rounded-full transition-all cursor-pointer ${
+                      index === activeIndex
+                        ? 'bg-[#CCFF00] w-7'
+                        : 'bg-white/30 hover:bg-white/60 w-3'
+                    }`}
+                  />
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={goNext}
+                aria-label="Next project"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white/10 border-2 border-white/25 text-white hover:bg-[#CCFF00] hover:text-black hover:border-[#CCFF00] transition-colors cursor-pointer"
+              >
+                <ChevronRight className="w-5 h-5" aria-hidden="true" />
+              </button>
+            </div>
+          )}
         </div>
 
         {/* View All on GitHub Banner */}
