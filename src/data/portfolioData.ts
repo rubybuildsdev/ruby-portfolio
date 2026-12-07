@@ -57,7 +57,7 @@ export const portfolioConfig = {
       id: "frontend",
       step: "PILLAR 01",
       title: "FRONTEND ENGINEERING",
-      subtitle: "Building responsive, type-safe interfaces with modern React, Three.js, and clean component architecture.",
+      subtitle: "Responsive, type-safe interfaces in React and Three.js, built as small components.",
       primaryStat: "REACT + TS",
       statLabel: "Modern UI",
       badgeText: "TAILWIND CSS",
@@ -67,7 +67,7 @@ export const portfolioConfig = {
       id: "backend",
       step: "PILLAR 02",
       title: "BACKEND SYSTEMS",
-      subtitle: "Designing RESTful APIs, relational schemas, and server runtimes that handle real data reliably.",
+      subtitle: "RESTful APIs, relational schemas, and server runtimes for real data.",
       primaryStat: "NODE + EXP",
       statLabel: "API Systems",
       badgeText: "REST APIs",
@@ -77,7 +77,7 @@ export const portfolioConfig = {
       id: "tools",
       step: "PILLAR 03",
       title: "WORKFLOW & AI TOOLING",
-      subtitle: "Leveraging modern CLI tooling, Git workflows, and LLM APIs to build practical automation.",
+      subtitle: "CLI tooling, Git workflows, and LLM APIs for practical automation.",
       primaryStat: "GIT & MCP",
       statLabel: "Modern Flow",
       badgeText: "GEMINI API",
@@ -104,7 +104,7 @@ export const portfolioConfig = {
       title: "CubeSolver 3D",
       category: "INTERACTIVE 3D",
       tagline: "Interactive 3D Rubik's Cube Simulator & Solver",
-      description: "Interactive 3D cube simulation built with Three.js. Implements the Kociemba Two-Phase algorithm to calculate optimal solutions in under 20 moves.",
+      description: "A 3D cube simulation built with Three.js. It uses the Kociemba Two-Phase algorithm to find near-optimal solutions of around 20 moves.",
       tags: ["React", "Three.js", "Tailwind CSS", "Vite", "Vitest"],
       githubUrl: "https://github.com/rubybuildsdev/cube",
       demoUrl: "https://cubesolving.vercel.app",
@@ -131,7 +131,7 @@ export const portfolioConfig = {
       title: "LiteTV Launcher",
       category: "ANDROID TV",
       tagline: "Lightweight Android TV Launcher",
-      description: "Lightweight D-Pad-friendly Android TV launcher for low-spec TVs (1-2 GB RAM): live clock and weather, app dock, recent apps, and favourite YouTube channels via RSS, with an automatic Lite Mode. Built with React, TypeScript, Vite, Tailwind CSS, and Capacitor 8.",
+      description: "A D-Pad-friendly Android TV launcher for low-spec TVs (1-2 GB RAM): live clock and weather, app dock, recent apps, and favourite YouTube channels via RSS, with an automatic Lite Mode. Built with React, TypeScript, Vite, Tailwind CSS, and Capacitor 8.",
       tags: ["React", "TypeScript", "Tailwind CSS", "Vite", "Capacitor 8", "Android TV"],
       githubUrl: "https://github.com/rubybuildsdev/litetv-launcher",
       demoUrl: "",
@@ -142,8 +142,8 @@ export const portfolioConfig = {
       id: "rustclip",
       title: "RustClip",
       category: "ANDROID VIDEO EDITOR",
-      tagline: "Open-Source Android Video Editor — Fork of CapCraft",
-      description: "Fork of CapCraft (bearcraft-studios/capcraft-android): a 100% local, open-source Android video editor with a Rust engine and Kotlin/Jetpack Compose UI — multi-track timeline, 80+ filters, on-device auto captions, and 480p–4K export. My contributions focus on playback performance: seek-to-0 on replay, a lighter 270p preview, skipping swscale on skipped frames, and a zero-GPU preview fast path. AGPL-3.0-or-later; credits to upstream CapCraft and Concat.",
+      tagline: "Open-Source Android Video Editor (Fork of CapCraft)",
+      description: "Fork of CapCraft (bearcraft-studios/capcraft-android): a 100% local, open-source Android video editor with a Rust engine and Kotlin/Jetpack Compose UI, with a multi-track timeline, 80+ filters, on-device auto captions, and 480p-4K export. My contributions focus on playback performance: seek-to-0 on replay, a lighter 270p preview, skipping swscale on skipped frames, and a zero-GPU preview fast path. AGPL-3.0-or-later; credits to upstream CapCraft and Concat.",
       tags: ["Rust", "Kotlin", "Jetpack Compose", "FFmpeg", "Android"],
       githubUrl: "https://github.com/rubybuildsdev/RustClip",
       demoUrl: "",
@@ -157,22 +157,22 @@ export const portfolioConfig = {
     {
       period: "Foundation",
       title: "Web Fundamentals",
-      description: "Learned semantic HTML, modern responsive CSS layouts, and vanilla JavaScript logic to build interfaces from the ground up."
+      description: "Learned semantic HTML, responsive CSS layouts, and vanilla JavaScript, and built interfaces with them."
     },
     {
       period: "Expansion",
       title: "React, TypeScript & 3D",
-      description: "Adopted React component architecture, strict TypeScript typing, and WebGL with Three.js to build interactive simulations like CubeSolver."
+      description: "Started building with React components, TypeScript, and WebGL with Three.js, including interactive simulations like CubeSolver."
     },
     {
       period: "Current Work",
       title: "Full-Stack Architecture",
-      description: "Developing end-to-end applications with relational database persistence, auth workflows, and integrating AI models into practical tools like Voxa Studio."
+      description: "Building applications end to end, with relational databases, auth workflows, and AI models in practical tools like Voxa Studio."
     },
     {
       period: "Looking Ahead",
       title: "Scalable Systems",
-      description: "Deepening knowledge in database query optimization, system resilience, and building reliable autonomous workflows."
+      description: "Going deeper into database query optimization, system resilience, and workflows that run by themselves."
     }
   ]
 };
