@@ -35,7 +35,6 @@ interface ProjectCardProps {
   project: Project;
   index: number;
   skipVideo: boolean;
-  enable3D: boolean;
   onSelect: (project: Project) => void;
 }
 
@@ -43,31 +42,8 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
   project,
   index,
   skipVideo,
-  enable3D,
   onSelect,
 }) => {
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
-  const [spot, setSpot] = useState({ x: 50, y: 50, active: false });
-
-  const handleMouseMove = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
-      if (!enable3D) return;
-      const rect = e.currentTarget.getBoundingClientRect();
-      const px = ((e.clientX - rect.left) / rect.width) * 100;
-      const py = ((e.clientY - rect.top) / rect.height) * 100;
-      const dx = (px - 50) / 50;
-      const dy = (py - 50) / 50;
-      setTilt({ rx: -dy * 8, ry: dx * 8 });
-      setSpot({ x: px, y: py, active: true });
-    },
-    [enable3D]
-  );
-
-  const handleMouseLeave = useCallback(() => {
-    setTilt({ rx: 0, ry: 0 });
-    setSpot((prev) => ({ ...prev, active: false }));
-  }, []);
-
   const mediaContent =
     project.video && !skipVideo ? (
       <video
@@ -100,7 +76,6 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.6, delay: index * 0.15 }}
-      style={{ perspective: 1000 }}
     >
       <div
         role="button"
@@ -112,39 +87,14 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
             onSelect(project);
           }
         }}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
         aria-label={`Open details for ${project.title}`}
-        className="glass-fallback-card h-full bg-white/10 backdrop-blur-md border-2 border-white/20 rounded-[2.2rem] p-5 md:p-6 flex flex-col justify-between hover:bg-white/15 hover:border-[#CCFF00] hover:shadow-[0_20px_45px_rgba(204,255,0,0.22)] transition-all duration-300 shadow-2xl group relative overflow-hidden cursor-pointer"
-        style={
-          enable3D
-            ? {
-                transformStyle: 'preserve-3d',
-                transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
-                transition: spot.active
-                  ? 'transform 0.08s ease-out, border-color 0.3s, background-color 0.3s, box-shadow 0.3s'
-                  : 'transform 0.4s ease-out, border-color 0.3s, background-color 0.3s, box-shadow 0.3s',
-              }
-            : undefined
-        }
+        className="glass-fallback-card h-full bg-white/10 backdrop-blur-md border-2 border-white/20 rounded-[2.2rem] p-5 md:p-6 flex flex-col justify-between hover:bg-white/15 hover:border-[#CCFF00] hover:-translate-y-1 hover:shadow-[0_20px_45px_rgba(204,255,0,0.22)] transition-all duration-300 shadow-2xl group relative overflow-hidden cursor-pointer"
       >
-        {/* Cursor Spotlight Overlay (Normal Mode only) */}
-        {enable3D && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-[2.2rem] transition-opacity duration-300"
-            style={{
-              opacity: spot.active ? 1 : 0,
-              background: `radial-gradient(320px circle at ${spot.x}% ${spot.y}%, rgba(204, 255, 0, 0.18), transparent 70%)`,
-            }}
-          />
-        )}
-
-        <div style={enable3D ? { transformStyle: 'preserve-3d' } : undefined}>
+        <div>
           {/* Header Category & Badge — Depth Layer 20px */}
           <div
             className="flex items-center justify-between mb-4"
-            style={enable3D ? { transform: 'translateZ(20px)' } : undefined}
+
           >
             <CategoryBadge category={project.category} />
             {project.demoUrl ? (
@@ -160,7 +110,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
           {mediaContent && (
             <div
               className="w-full aspect-[16/10] rounded-2xl overflow-hidden mb-5 border border-white/20 bg-black/50 relative shadow-inner group/img"
-              style={enable3D ? { transform: 'translateZ(35px)' } : undefined}
+
             >
               {mediaContent}
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none"></div>
@@ -168,7 +118,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
           )}
 
           {/* Project Title & Tagline — Depth Layer 42px */}
-          <div style={enable3D ? { transform: 'translateZ(42px)' } : undefined}>
+          <div>
             <h3 className="text-xl md:text-2xl font-black text-white group-hover:text-[#CCFF00] transition-colors mb-1.5 leading-snug">
               {project.title}
             </h3>
@@ -182,7 +132,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
           {/* Description */}
           <p
             className="text-white/90 text-sm leading-relaxed mb-5 font-medium line-clamp-3"
-            style={enable3D ? { transform: 'translateZ(18px)' } : undefined}
+
           >
             {project.description}
           </p>
@@ -191,7 +141,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
           {project.highlight && (
             <div
               className="bg-black/25 border border-white/15 rounded-xl p-2.5 mb-5 text-xs font-semibold text-[#CCFF00] flex items-center gap-2 group-hover:border-[#CCFF00]/30 group-hover:bg-[#CCFF00]/5 transition-all"
-              style={enable3D ? { transform: 'translateZ(24px)' } : undefined}
+
             >
               <FolderGit2 className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
               <span>Focus: {project.highlight}</span>
@@ -199,11 +149,11 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
           )}
         </div>
 
-        <div style={enable3D ? { transformStyle: 'preserve-3d' } : undefined}>
+        <div>
           {/* Tech Tags — Depth Layer 22px */}
           <div
             className="flex flex-wrap gap-1.5 mb-6"
-            style={enable3D ? { transform: 'translateZ(22px)' } : undefined}
+
           >
             {project.tags.map((tag) => (
               <TagChip key={tag} tag={tag} />
@@ -213,7 +163,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
           {/* Action Links — Depth Layer 30px */}
           <div
             className="flex items-center gap-2 pt-4 border-t border-white/15"
-            style={enable3D ? { transform: 'translateZ(30px)' } : undefined}
+
           >
             {project.demoUrl && project.demoUrl !== '#' ? (
               <>
@@ -274,7 +224,6 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
 }) => {
   const reduceMotion = Boolean(useReducedMotion());
   const skipVideo = reduceMotion || isOptimized;
-  const enable3D = !reduceMotion && !isOptimized;
 
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const modalPanelRef = useRef<HTMLDivElement>(null);
@@ -638,7 +587,10 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                 "linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%)",
               WebkitMaskImage:
                 "linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%)",
-              touchAction: 'pan-x',
+              // pan-y: a touch starting on a card can still scroll the page
+              // vertically; pan-x keeps horizontal swipes on the carousel.
+              // The browser direction-locks, so the two never fight.
+              touchAction: 'pan-x pan-y',
             }}
             role="region"
             aria-roledescription="carousel"
@@ -654,7 +606,6 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                   project={project}
                   index={index}
                   skipVideo={skipVideo}
-                  enable3D={enable3D}
                   onSelect={openModal}
                 />
               </div>
