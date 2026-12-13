@@ -112,7 +112,7 @@ export const portfolioConfig = {
       tags: ["Next.js", "TypeScript", "Gemini Live API", "Tailwind CSS", "PWA"],
       githubUrl: "https://github.com/rubybuildsdev/ngocehin.ai",
       demoUrl: "https://ngocehin-ai.vercel.app",
-      image: "/images/projects/ngocehin-cover.webp",
+      image: "/images/projects/ngocehin-cover-v2.webp",
       badge: "AI INTEGRATION",
       highlight: "Live Voice Conversation & CEFR Scoring"
     },
