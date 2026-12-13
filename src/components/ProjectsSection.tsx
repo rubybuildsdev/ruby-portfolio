@@ -31,8 +31,104 @@ const TagChip: React.FC<{ tag: string }> = ({ tag }) => (
   </span>
 );
 
+// Count-up for the category badge, replayed on hover. Reduced motion (or
+// Lite Mode via reduceMotion) just shows the final number.
+const AnimatedCount: React.FC<{ value: number; active: boolean; reduceMotion: boolean }> = ({
+  value,
+  active,
+  reduceMotion,
+}) => {
+  const [display, setDisplay] = useState(value);
+  useEffect(() => {
+    if (!active || reduceMotion) {
+      setDisplay(value);
+      return;
+    }
+    let raf = 0;
+    const start = performance.now();
+    const duration = 450;
+    const tick = (now: number) => {
+      const progress = Math.min((now - start) / duration, 1);
+      setDisplay(Math.round(progress * value));
+      if (progress < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [active, value, reduceMotion]);
+  return <>{display}</>;
+};
+
+interface CategoryCardProps {
+  label: string;
+  count: number;
+  thumbs: string[];
+  isActive: boolean;
+  reduceMotion: boolean;
+  onSelect: () => void;
+}
+
+// Slim category card: on hover its cover thumbnails grow one after another
+// (staggered transition-delay) and the count counts up.
+const CategoryCard: React.FC<CategoryCardProps> = ({
+  label,
+  count,
+  thumbs,
+  isActive,
+  reduceMotion,
+  onSelect,
+}) => {
+  const [hovered, setHovered] = useState(false);
+  return (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={isActive}
+      onClick={onSelect}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setHovered(true)}
+      onBlur={() => setHovered(false)}
+      className={`group/cat text-left rounded-2xl border-2 p-3.5 transition-all duration-300 cursor-pointer hover:-translate-y-0.5 ${
+        isActive
+          ? 'bg-[#CCFF00] text-black border-[#CCFF00] shadow-[0_12px_30px_rgba(204,255,0,0.25)]'
+          : 'bg-[#00145C]/60 text-white border-white/20 hover:border-[#CCFF00]/70'
+      }`}
+    >
+      <span className="flex items-baseline justify-between gap-2">
+        <span className="text-sm sm:text-base font-black uppercase tracking-wider">
+          {label}
+        </span>
+        <span
+          className={`text-[11px] font-black px-2 py-0.5 rounded-full tabular-nums ${
+            isActive ? 'bg-black text-[#CCFF00]' : 'bg-white/15 text-white'
+          }`}
+        >
+          <AnimatedCount value={count} active={hovered} reduceMotion={reduceMotion} />
+        </span>
+      </span>
+      {thumbs.length > 0 && (
+        <span className="flex gap-1.5 mt-3" aria-hidden="true">
+          {thumbs.map((image, index) => (
+            <img
+              key={image}
+              src={image}
+              alt=""
+              draggable={false}
+              loading="lazy"
+              decoding="async"
+              style={{ transitionDelay: reduceMotion ? '0ms' : `${index * 80}ms` }}
+              className="h-9 min-w-0 flex-1 object-cover object-top rounded-md border border-black/20 origin-bottom transition-transform duration-300 motion-reduce:transition-none group-hover/cat:-translate-y-1 group-hover/cat:scale-110"
+            />
+          ))}
+        </span>
+      )}
+    </button>
+  );
+};
+
 interface ProjectCardProps {
   project: Project;
+  index: number;
   skipVideo: boolean;
   reduceMotion: boolean;
   onSelect: (project: Project) => void;
@@ -43,6 +139,7 @@ interface ProjectCardProps {
 // it as "Architecture Focus".
 const ProjectCard: React.FC<ProjectCardProps> = ({
   project,
+  index,
   skipVideo,
   reduceMotion,
   onSelect,
@@ -59,26 +156,82 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
         draggable={false}
         preload="metadata"
         aria-label={project.title}
-        className="w-full h-full object-cover object-top group-hover/img:scale-105 transition-transform duration-700 ease-out"
+        className="w-full h-full object-cover object-top group-hover:scale-110 transition-transform duration-500 ease-out motion-reduce:transition-none"
       />
     ) : project.image ? (
       <img
         src={project.image}
         alt={project.title}
         draggable={false}
-        className="w-full h-full object-cover object-top group-hover/img:scale-105 transition-transform duration-700 ease-out"
+        className="w-full h-full object-cover object-top group-hover:scale-110 transition-transform duration-500 ease-out motion-reduce:transition-none"
         loading="lazy"
         decoding="async"
       />
     ) : null;
 
+  // Quick actions slide up from the bottom of the cover on hover/focus.
+  // On touch devices (hover: none) they stay visible and tappable.
+  const actionButtons =
+    project.demoUrl && project.demoUrl !== '#' ? (
+      <>
+        <a
+          href={project.demoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          className="min-h-[40px] flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#CCFF00] text-black font-black text-xs hover:bg-white transition-colors shadow-md"
+        >
+          <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>Live Demo</span>
+        </a>
+        <a
+          href={project.githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          className="min-h-[40px] flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-black/60 backdrop-blur-sm border border-white/40 text-white font-black text-xs hover:bg-white hover:text-black transition-colors shadow-md"
+        >
+          <Github className="w-3.5 h-3.5" />
+          <span>Code</span>
+        </a>
+      </>
+    ) : project.figmaUrl ? (
+      <a
+        href={project.figmaUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={(e) => e.stopPropagation()}
+        className="min-h-[40px] flex-1 flex items-center justify-center gap-2 py-2 px-4 rounded-xl bg-white text-black font-black text-xs hover:bg-[#CCFF00] transition-colors shadow-md"
+      >
+        <ExternalLink className="w-3.5 h-3.5" />
+        <span>View in Figma</span>
+      </a>
+    ) : (
+      <a
+        href={project.githubUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={(e) => e.stopPropagation()}
+        className="min-h-[40px] flex-1 flex items-center justify-center gap-2 py-2 px-4 rounded-xl bg-white text-black font-black text-xs hover:bg-[#CCFF00] transition-colors shadow-md"
+      >
+        <Github className="w-3.5 h-3.5" />
+        <span>Source Code</span>
+      </a>
+    );
+
   return (
     <motion.div
       layout={!reduceMotion}
-      initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
-      transition={{ duration: 0.3, ease: 'easeOut' }}
+      initial={reduceMotion ? false : { opacity: 0, y: 28, scale: 0.97 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.15 }}
+      exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -10, scale: 0.96 }}
+      transition={{
+        duration: 0.35,
+        ease: 'easeOut',
+        delay: reduceMotion ? 0 : Math.min(index, 6) * 0.06,
+        layout: { type: 'spring', stiffness: 320, damping: 30 },
+      }}
       className="h-full"
     >
       <div
@@ -106,9 +259,12 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
         </div>
 
         {mediaContent && (
-          <div className="w-full aspect-[16/9] rounded-xl overflow-hidden mb-3.5 border border-white/20 bg-black/50 relative shadow-inner group/img">
+          <div className="w-full aspect-[16/9] rounded-xl overflow-hidden mb-3.5 border border-white/20 bg-black/50 relative shadow-inner">
             {mediaContent}
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none"></div>
+            <div className="absolute inset-x-2 bottom-2 flex items-center gap-2 translate-y-[130%] opacity-0 pointer-events-none transition-all duration-300 ease-out motion-reduce:transition-none group-hover:translate-y-0 group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100 group-focus-within:pointer-events-auto [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto">
+              {actionButtons}
+            </div>
           </div>
         )}
 
@@ -125,60 +281,17 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
         </p>
 
         <div className="mt-auto pt-3.5">
-          <div className="flex flex-wrap gap-1.5 mb-3.5">
+          <div className="flex flex-wrap gap-1.5">
             {project.tags.map((tag) => (
               <TagChip key={tag} tag={tag} />
             ))}
           </div>
 
-          <div className="flex items-center gap-2 pt-3 border-t border-white/15">
-            {project.demoUrl && project.demoUrl !== '#' ? (
-              <>
-                <a
-                  href={project.demoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                  className="min-h-[40px] flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#CCFF00] text-black font-black text-xs hover:bg-white transition-colors shadow-md"
-                >
-                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Live Demo</span>
-                </a>
-                <a
-                  href={project.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                  className="min-h-[40px] flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-white/15 border border-white/25 text-white font-black text-xs hover:bg-white hover:text-black transition-colors"
-                >
-                  <Github className="w-3.5 h-3.5" />
-                  <span>Code</span>
-                </a>
-              </>
-            ) : project.figmaUrl ? (
-              <a
-                href={project.figmaUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="min-h-[40px] flex-1 flex items-center justify-center gap-2 py-2 px-4 rounded-xl bg-white text-black font-black text-xs hover:bg-[#CCFF00] transition-colors shadow-md"
-              >
-                <ExternalLink className="w-3.5 h-3.5" />
-                <span>View in Figma</span>
-              </a>
-            ) : (
-              <a
-                href={project.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="min-h-[40px] flex-1 flex items-center justify-center gap-2 py-2 px-4 rounded-xl bg-white text-black font-black text-xs hover:bg-[#CCFF00] transition-colors shadow-md"
-              >
-                <Github className="w-3.5 h-3.5" />
-                <span>Source Code</span>
-              </a>
-            )}
-          </div>
+          {!mediaContent && (
+            <div className="flex items-center gap-2 pt-3 border-t border-white/15">
+              {actionButtons}
+            </div>
+          )}
         </div>
       </div>
     </motion.div>
@@ -268,10 +381,15 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
     { id: 'design', label: 'Design' },
   ];
   const [activeFilter, setActiveFilter] = useState<'all' | ProjectGroup>('all');
+  // Deployed projects first (real demoUrl in the data), then the rest;
+  // the sort is stable, so impact order is kept inside each group.
+  const isDeployed = (project: Project) =>
+    Boolean(project.demoUrl && project.demoUrl !== '#');
   const projectsFor = (id: 'all' | ProjectGroup) =>
-    id === 'all'
-      ? portfolioConfig.projects
-      : portfolioConfig.projects.filter((project) => project.group === id);
+    (id === 'all'
+      ? [...portfolioConfig.projects]
+      : portfolioConfig.projects.filter((project) => project.group === id)
+    ).sort((a, b) => Number(isDeployed(b)) - Number(isDeployed(a)));
   const filteredProjects = projectsFor(activeFilter);
 
   return (
@@ -324,52 +442,20 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
         >
           {FILTERS.map((filter) => {
             const categoryProjects = projectsFor(filter.id);
-            const isActive = activeFilter === filter.id;
             const thumbs = categoryProjects
               .map((project) => project.image)
               .filter((image): image is string => Boolean(image))
               .slice(0, 3);
             return (
-              <button
+              <CategoryCard
                 key={filter.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => setActiveFilter(filter.id)}
-                className={`text-left rounded-2xl border-2 p-3.5 transition-all duration-300 cursor-pointer hover:-translate-y-0.5 ${
-                  isActive
-                    ? 'bg-[#CCFF00] text-black border-[#CCFF00] shadow-[0_12px_30px_rgba(204,255,0,0.25)]'
-                    : 'bg-[#00145C]/60 text-white border-white/20 hover:border-[#CCFF00]/70'
-                }`}
-              >
-                <span className="flex items-baseline justify-between gap-2">
-                  <span className="text-sm sm:text-base font-black uppercase tracking-wider">
-                    {filter.label}
-                  </span>
-                  <span
-                    className={`text-[11px] font-black px-2 py-0.5 rounded-full ${
-                      isActive ? 'bg-black text-[#CCFF00]' : 'bg-white/15 text-white'
-                    }`}
-                  >
-                    {categoryProjects.length}
-                  </span>
-                </span>
-                {thumbs.length > 0 && (
-                  <span className="flex gap-1.5 mt-3" aria-hidden="true">
-                    {thumbs.map((image) => (
-                      <img
-                        key={image}
-                        src={image}
-                        alt=""
-                        draggable={false}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-9 min-w-0 flex-1 object-cover object-top rounded-md border border-black/20"
-                      />
-                    ))}
-                  </span>
-                )}
-              </button>
+                label={filter.label}
+                count={categoryProjects.length}
+                thumbs={thumbs}
+                isActive={activeFilter === filter.id}
+                reduceMotion={reduceMotion}
+                onSelect={() => setActiveFilter(filter.id)}
+              />
             );
           })}
         </div>
@@ -380,10 +466,11 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
         >
           <AnimatePresence mode="popLayout">
-            {filteredProjects.map((project) => (
+            {filteredProjects.map((project, index) => (
               <ProjectCard
                 key={project.id}
                 project={project}
+                index={index}
                 skipVideo={skipVideo}
                 reduceMotion={reduceMotion}
                 onSelect={openModal}
@@ -435,9 +522,17 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             <motion.div
               ref={modalPanelRef}
               tabIndex={-1}
-              initial={{ opacity: 0, scale: 0.92, y: 24 }}
+              initial={
+                reduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, scale: 0.9, y: 32 }
+              }
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.94, y: 16 }}
+              exit={
+                reduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, scale: 0.94, y: 16 }
+              }
               transition={{ type: 'spring', stiffness: 320, damping: 26 }}
               onClick={(e) => e.stopPropagation()}
               className={`relative w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden rounded-[2rem] border-2 border-[#CCFF00] text-white backdrop-blur-xl shadow-[0_24px_70px_rgba(0,0,0,0.65)] ${
