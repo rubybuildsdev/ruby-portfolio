@@ -103,6 +103,20 @@ export const portfolioConfig = {
       highlight: "Gemini Script + TTS Pipeline"
     },
 {
+      id: "ngocehin",
+      title: "Ngocehin",
+      category: "AI SPEAKING PRACTICE",
+      group: "web",
+      tagline: "Real-Time AI English Speaking Partner",
+      description: "A mobile-first web app for practicing spoken English with a Gemini Live voice partner: real-time conversation with natural corrections, CEFR levels from A1 to C1, a post-session score report, a Leitner vocab bank, and speaking mini-games. Installable as a PWA.",
+      tags: ["Next.js", "TypeScript", "Gemini Live API", "Tailwind CSS", "PWA"],
+      githubUrl: "https://github.com/rubybuildsdev/ngocehin.ai",
+      demoUrl: "https://ngocehin-ai.vercel.app",
+      image: "/images/projects/ngocehin-cover.webp",
+      badge: "AI INTEGRATION",
+      highlight: "Live Voice Conversation & CEFR Scoring"
+    },
+{
       id: "cube-solver",
       title: "CubeSolver 3D",
       category: "INTERACTIVE 3D",
