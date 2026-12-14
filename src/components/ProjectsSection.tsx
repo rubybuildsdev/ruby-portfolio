@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotionConfig } from 'motion/react';
 import { portfolioConfig, type Project } from '../data/portfolioData';
 import { ExternalLink, FolderGit2, Sparkles, X } from 'lucide-react';
 import { GithubIcon as Github } from './Icons';
@@ -31,6 +31,9 @@ const TagChip: React.FC<{ tag: string }> = ({ tag }) => (
   </span>
 );
 
+const isDeployed = (project: Project) =>
+  Boolean(project.demoUrl && project.demoUrl !== '#');
+
 // Count-up for the category badge, replayed on hover. Reduced motion (or
 // Lite Mode via reduceMotion) just shows the final number.
 const AnimatedCount: React.FC<{ value: number; active: boolean; reduceMotion: boolean }> = ({
@@ -40,10 +43,7 @@ const AnimatedCount: React.FC<{ value: number; active: boolean; reduceMotion: bo
 }) => {
   const [display, setDisplay] = useState(value);
   useEffect(() => {
-    if (!active || reduceMotion) {
-      setDisplay(value);
-      return;
-    }
+    if (!active || reduceMotion) return;
     let raf = 0;
     const start = performance.now();
     const duration = 450;
@@ -55,7 +55,7 @@ const AnimatedCount: React.FC<{ value: number; active: boolean; reduceMotion: bo
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [active, value, reduceMotion]);
-  return <>{display}</>;
+  return <>{!active || reduceMotion ? value : display}</>;
 };
 
 interface CategoryCardProps {
@@ -172,13 +172,12 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
   // Quick actions slide up from the bottom of the cover on hover/focus.
   // On touch devices (hover: none) they stay visible and tappable.
   const actionButtons =
-    project.demoUrl && project.demoUrl !== '#' ? (
+    isDeployed(project) ? (
       <>
         <a
           href={project.demoUrl}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={(e) => e.stopPropagation()}
           className="min-h-[40px] flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#CCFF00] text-black font-black text-xs hover:bg-white transition-colors shadow-md"
         >
           <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -188,7 +187,6 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
           href={project.githubUrl}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={(e) => e.stopPropagation()}
           className="min-h-[40px] flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-black/60 backdrop-blur-sm border border-white/40 text-white font-black text-xs hover:bg-white hover:text-black transition-colors shadow-md"
         >
           <Github className="w-3.5 h-3.5" />
@@ -200,7 +198,6 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
         href={project.figmaUrl}
         target="_blank"
         rel="noopener noreferrer"
-        onClick={(e) => e.stopPropagation()}
         className="min-h-[40px] flex-1 flex items-center justify-center gap-2 py-2 px-4 rounded-xl bg-white text-black font-black text-xs hover:bg-[#CCFF00] transition-colors shadow-md"
       >
         <ExternalLink className="w-3.5 h-3.5" />
@@ -211,7 +208,6 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
         href={project.githubUrl}
         target="_blank"
         rel="noopener noreferrer"
-        onClick={(e) => e.stopPropagation()}
         className="min-h-[40px] flex-1 flex items-center justify-center gap-2 py-2 px-4 rounded-xl bg-white text-black font-black text-xs hover:bg-[#CCFF00] transition-colors shadow-md"
       >
         <Github className="w-3.5 h-3.5" />
@@ -234,22 +230,10 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
       }}
       className="h-full"
     >
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={() => onSelect(project)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onSelect(project);
-          }
-        }}
-        aria-label={`Open details for ${project.title}`}
-        className="glass-fallback-card h-full bg-white/10 backdrop-blur-md border-2 border-white/20 rounded-3xl p-4 flex flex-col hover:bg-white/15 hover:border-[#CCFF00] hover:-translate-y-1 hover:shadow-[0_16px_36px_rgba(204,255,0,0.22)] transition-all duration-300 shadow-xl group relative overflow-hidden cursor-pointer"
-      >
+      <article className="glass-fallback-card h-full bg-white/10 backdrop-blur-md border-2 border-white/20 rounded-3xl p-4 flex flex-col hover:bg-white/15 hover:border-[#CCFF00] hover:-translate-y-1 hover:shadow-[0_16px_36px_rgba(204,255,0,0.22)] transition-all duration-300 shadow-xl group relative overflow-hidden">
         <div className="flex items-center justify-between gap-2 mb-3">
           <CategoryBadge category={project.category} />
-          {project.demoUrl ? (
+          {isDeployed(project) ? (
             <DeployedBadge />
           ) : project.badge ? (
             <span className="text-[9px] font-extrabold uppercase bg-[#CCFF00] text-black px-2 py-0.5 rounded-full shadow-sm group-hover:scale-105 transition-transform">
@@ -262,14 +246,21 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
           <div className="w-full aspect-[16/9] rounded-xl overflow-hidden mb-3.5 border border-white/20 bg-black/50 relative shadow-inner">
             {mediaContent}
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none"></div>
-            <div className="absolute inset-x-2 bottom-2 flex items-center gap-2 translate-y-[130%] opacity-0 pointer-events-none transition-all duration-300 ease-out motion-reduce:transition-none group-hover:translate-y-0 group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100 group-focus-within:pointer-events-auto [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto">
+            <div className="absolute inset-x-2 bottom-2 z-20 flex items-center gap-2 translate-y-[130%] opacity-0 pointer-events-none transition-all duration-300 ease-out motion-reduce:transition-none group-hover:translate-y-0 group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100 group-focus-within:pointer-events-auto [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto">
               {actionButtons}
             </div>
           </div>
         )}
 
         <h3 className="text-lg font-black text-white group-hover:text-[#CCFF00] transition-colors leading-snug">
-          {project.title}
+          <button
+            type="button"
+            onClick={() => onSelect(project)}
+            aria-label={`Open details for ${project.title}`}
+            className="text-left cursor-pointer after:content-[''] after:absolute after:inset-0 after:z-10"
+          >
+            {project.title}
+          </button>
         </h3>
         {project.tagline && (
           <p className="text-[#CCFF00] text-xs font-bold mt-0.5 mb-2 line-clamp-1">
@@ -288,12 +279,12 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
           </div>
 
           {!mediaContent && (
-            <div className="flex items-center gap-2 pt-3 border-t border-white/15">
+            <div className="relative z-20 flex items-center gap-2 pt-3 border-t border-white/15">
               {actionButtons}
             </div>
           )}
         </div>
-      </div>
+      </article>
     </motion.div>
   );
 };
@@ -302,8 +293,8 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
   theme = 'classic',
   isOptimized = false,
 }) => {
-  const reduceMotion = Boolean(useReducedMotion());
-  const skipVideo = reduceMotion || isOptimized;
+  const reduceMotion = Boolean(useReducedMotionConfig()) || isOptimized;
+  const skipVideo = reduceMotion;
 
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const modalPanelRef = useRef<HTMLDivElement>(null);
@@ -383,8 +374,6 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
   const [activeFilter, setActiveFilter] = useState<'all' | ProjectGroup>('all');
   // Deployed projects first (real demoUrl in the data), then the rest;
   // the sort is stable, so impact order is kept inside each group.
-  const isDeployed = (project: Project) =>
-    Boolean(project.demoUrl && project.demoUrl !== '#');
   const projectsFor = (id: 'all' | ProjectGroup) =>
     (id === 'all'
       ? [...portfolioConfig.projects]
@@ -554,7 +543,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
               <div className="overflow-y-auto modal-scrollbar p-6 sm:p-8">
               <div className="pr-12 mb-4 flex flex-wrap items-center gap-2">
                 <CategoryBadge category={selectedProject.category} />
-                {selectedProject.demoUrl && <DeployedBadge />}
+                {isDeployed(selectedProject) && <DeployedBadge />}
               </div>
 
               {/* Media Preview — same aspect ratio as the card so the image doesn't jump-crop on open */}

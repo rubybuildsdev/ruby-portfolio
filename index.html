@@ -5,6 +5,17 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23CCFF00'/><text y='.9em' font-size='70' font-family='Arial Black' font-weight='900' x='15' fill='%23000'>R</text></svg>" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0038FF" />
+    <script>
+      try {
+        if (JSON.parse(localStorage.getItem('ruby_theme') || '""') === 'cyber') {
+          document.documentElement.classList.add('theme-cyber');
+          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#08090E');
+        }
+        if (JSON.parse(localStorage.getItem('ruby_lite_mode') || 'false') === true) {
+          document.documentElement.classList.add('lite-mode');
+        }
+      } catch {}
+    </script>
     <title>RUBY | Full-Stack Web Developer</title>
     <meta name="description" content="Personal portfolio of Ruby - Full-Stack Web Developer. Building practical web applications, 3D simulations, and AI integrations." />
     <link rel="canonical" href="https://rubyporto.vercel.app/" />

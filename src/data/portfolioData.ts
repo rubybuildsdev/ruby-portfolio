@@ -20,10 +20,6 @@ export interface Pillar {
   step: string;
   title: string;
   subtitle: string;
-  primaryStat: string;
-  statLabel: string;
-  badgeText: string;
-  badgeColor?: string;
   technologies: string[];
 }
 
@@ -43,13 +39,10 @@ export const portfolioConfig = {
     card1: {
       tag: "Focus Stack",
       title: "React & Node.js",
-      stat: "TypeScript First",
       points: "Building daily"
     },
     card2: {
       handle: "rubybuildsdev",
-      title: "GitHub Activity",
-      stat: "Public Repositories",
       status: "Active contributor"
     }
   },
@@ -60,9 +53,6 @@ export const portfolioConfig = {
       step: "PILLAR 01",
       title: "FRONTEND ENGINEERING",
       subtitle: "Responsive, type-safe interfaces in React and Three.js, built as small components.",
-      primaryStat: "REACT + TS",
-      statLabel: "Modern UI",
-      badgeText: "TAILWIND CSS",
       technologies: ["React", "TypeScript", "Tailwind CSS", "Three.js", "Vite"]
     },
     {
@@ -70,9 +60,6 @@ export const portfolioConfig = {
       step: "PILLAR 02",
       title: "BACKEND SYSTEMS",
       subtitle: "RESTful APIs, relational schemas, and server runtimes for real data.",
-      primaryStat: "NODE + EXP",
-      statLabel: "API Systems",
-      badgeText: "REST APIs",
       technologies: ["PHP Native", "Node.js", "Express.js", "MySQL", "PostgreSQL"]
     },
     {
@@ -80,9 +67,6 @@ export const portfolioConfig = {
       step: "PILLAR 03",
       title: "WORKFLOW & AI TOOLING",
       subtitle: "CLI tooling, Git workflows, and LLM APIs for practical automation.",
-      primaryStat: "GIT & MCP",
-      statLabel: "Modern Flow",
-      badgeText: "GEMINI API",
       technologies: ["Git", "GitHub", "Gemini API", "Linux / CLI", "Vercel"]
     }
   ],

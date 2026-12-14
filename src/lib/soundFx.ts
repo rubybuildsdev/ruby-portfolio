@@ -27,15 +27,51 @@ export function setSoundMuted(nextMuted: boolean): void {
   muted = nextMuted;
 }
 
-export function isSoundMuted(): boolean {
-  return muted;
-}
-
 export function unlockAudioContext(): void {
   const ctx = getAudioContext();
   if (ctx && ctx.state === 'suspended') {
     ctx.resume().catch(() => {});
   }
+}
+
+function withRunningAudio(fn: (ctx: AudioContext, now: number) => void): void {
+  if (muted) return;
+  try {
+    const ctx = getAudioContext();
+    if (!ctx || ctx.state !== 'running') return;
+    fn(ctx, ctx.currentTime);
+  } catch {
+    // Ignore audio errors
+  }
+}
+
+function playTone(
+  ctx: AudioContext,
+  start: number,
+  duration: number,
+  type: OscillatorType,
+  startFreq: number,
+  endFreq: number | null,
+  peakGain: number
+): void {
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+
+  osc.type = type;
+  osc.frequency.setValueAtTime(startFreq, start);
+  if (endFreq !== null) {
+    osc.frequency.exponentialRampToValueAtTime(endFreq, start + duration * 0.8);
+  }
+
+  gain.gain.setValueAtTime(0.001, start);
+  gain.gain.linearRampToValueAtTime(peakGain, start + Math.min(0.01, duration * 0.2));
+  gain.gain.exponentialRampToValueAtTime(0.0008, start + duration);
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+
+  osc.start(start);
+  osc.stop(start + duration + 0.005);
 }
 
 export function playHoverSound(): void {
@@ -45,156 +81,34 @@ export function playHoverSound(): void {
   if (nowMs - lastHoverTime < HOVER_COOLDOWN_MS) return;
   lastHoverTime = nowMs;
 
-  try {
-    const ctx = getAudioContext();
-    if (!ctx || ctx.state !== 'running') return;
-
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(880, now);
-    osc.frequency.exponentialRampToValueAtTime(1320, now + 0.025);
-
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.025, now + 0.006);
-    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.032);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc.start(now);
-    osc.stop(now + 0.035);
-  } catch {
-    // Ignore audio errors
-  }
+  withRunningAudio((ctx, now) => {
+    playTone(ctx, now, 0.032, 'sine', 880, 1320, 0.025);
+  });
 }
 
 export function playKeyClickSound(): void {
-  if (muted) return;
-
-  try {
-    const ctx = getAudioContext();
-    if (!ctx) return;
-    if (ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
-    }
-
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-
-    osc.type = 'square';
-    osc.frequency.setValueAtTime(800, now);
-    gain.gain.setValueAtTime(0.025, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc.start(now);
-    osc.stop(now + 0.022);
-  } catch {
-    // Ignore audio errors
-  }
+  withRunningAudio((ctx, now) => {
+    playTone(ctx, now, 0.02, 'square', 800, null, 0.025);
+  });
 }
 
 export function playModalOpenSound(): void {
-  if (muted) return;
-
-  try {
-    const ctx = getAudioContext();
-    if (!ctx) return;
-    if (ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
-    }
-
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(520, now);
-    osc.frequency.exponentialRampToValueAtTime(980, now + 0.07);
-
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.035, now + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.085);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc.start(now);
-    osc.stop(now + 0.09);
-  } catch {
-    // Ignore audio errors
-  }
+  withRunningAudio((ctx, now) => {
+    playTone(ctx, now, 0.085, 'triangle', 520, 980, 0.035);
+  });
 }
 
 export function playSuccessSound(): void {
-  if (muted) return;
-
-  try {
-    const ctx = getAudioContext();
-    if (!ctx) return;
-    if (ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
-    }
-
-    const now = ctx.currentTime;
+  withRunningAudio((ctx, now) => {
     const notes = [587.33, 880]; // D5 -> A5
     notes.forEach((freq, idx) => {
-      const start = now + idx * 0.055;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, start);
-
-      gain.gain.setValueAtTime(0.001, start);
-      gain.gain.linearRampToValueAtTime(0.03, start + 0.008);
-      gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.09);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-
-      osc.start(start);
-      osc.stop(start + 0.095);
+      playTone(ctx, now + idx * 0.055, 0.09, 'sine', freq, null, 0.03);
     });
-  } catch {
-    // Ignore audio errors
-  }
+  });
 }
 
 export function playErrorSound(): void {
-  if (muted) return;
-
-  try {
-    const ctx = getAudioContext();
-    if (!ctx) return;
-    if (ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
-    }
-
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(190, now);
-    osc.frequency.exponentialRampToValueAtTime(110, now + 0.11);
-
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.03, now + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.12);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc.start(now);
-    osc.stop(now + 0.125);
-  } catch {
-    // Ignore audio errors
-  }
+  withRunningAudio((ctx, now) => {
+    playTone(ctx, now, 0.12, 'sawtooth', 190, 110, 0.03);
+  });
 }

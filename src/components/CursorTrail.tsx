@@ -3,8 +3,6 @@ import React, { useEffect, useRef, useState } from 'react';
 interface TrailPoint {
   x: number;
   y: number;
-  vx: number;
-  vy: number;
   speed: number;
   timestamp: number;
 }
@@ -86,7 +84,7 @@ export const CursorTrail: React.FC<CursorTrailProps> = ({ disabled = false }) =>
     /* ---- draw comet ---- */
     const draw = () => {
       if (!canvas || !ctx) return;
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      ctx?.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
       const now = performance.now();
 
@@ -96,72 +94,74 @@ export const CursorTrail: React.FC<CursorTrailProps> = ({ disabled = false }) =>
       );
 
       const pts = pointsRef.current;
-      if (pts.length < 2 || !isVisibleRef.current) {
-        rafIdRef.current = requestAnimationFrame(draw);
+      if (pts.length === 0 || !isVisibleRef.current) {
+        rafIdRef.current = null;
         return;
       }
 
-      // Draw the comet as a tapered, glowing stroke built from segments
-      for (let i = 0; i < pts.length - 1; i++) {
-        const a = pts[i];
-        const b = pts[i + 1];
+      if (pts.length >= 2) {
+        // Draw the comet as a tapered, glowing stroke built from segments
+        for (let i = 0; i < pts.length - 1; i++) {
+          const a = pts[i];
+          const b = pts[i + 1];
 
-        const tA = 1 - i / pts.length; // 1 at head → 0 at tail
-        const tB = 1 - (i + 1) / pts.length;
+          const tA = 1 - i / pts.length; // 1 at head → 0 at tail
+          const tB = 1 - (i + 1) / pts.length;
 
-        const widthA = TRAIL_MAX_WIDTH * tA;
-        const widthB = TRAIL_MAX_WIDTH * tB;
+          const widthA = TRAIL_MAX_WIDTH * tA;
+          const widthB = TRAIL_MAX_WIDTH * tB;
 
-        const hueA = speedToHue(a.speed);
-        const satA = speedToSaturation(a.speed);
-        const litA = speedToLightness(a.speed);
-        const alphaA = tA * 0.9;
+          const hueA = speedToHue(a.speed);
+          const satA = speedToSaturation(a.speed);
+          const litA = speedToLightness(a.speed);
+          const alphaA = tA * 0.9;
 
-        const hueB = speedToHue(b.speed);
-        const satB = speedToSaturation(b.speed);
-        const litB = speedToLightness(b.speed);
-        const alphaB = tB * 0.9;
+          const hueB = speedToHue(b.speed);
+          const satB = speedToSaturation(b.speed);
+          const litB = speedToLightness(b.speed);
+          const alphaB = tB * 0.9;
 
-        // Direction perpendicular to segment
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-        const len = Math.sqrt(dx * dx + dy * dy) || 1;
-        const nx = -dy / len;
-        const ny = dx / len;
+          // Direction perpendicular to segment
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const len = Math.sqrt(dx * dx + dy * dy) || 1;
+          const nx = -dy / len;
+          const ny = dx / len;
 
-        // Quad corners
-        const x1 = a.x + nx * (widthA / 2);
-        const y1 = a.y + ny * (widthA / 2);
-        const x2 = a.x - nx * (widthA / 2);
-        const y2 = a.y - ny * (widthA / 2);
-        const x3 = b.x - nx * (widthB / 2);
-        const y3 = b.y - ny * (widthB / 2);
-        const x4 = b.x + nx * (widthB / 2);
-        const y4 = b.y + ny * (widthB / 2);
+          // Quad corners
+          const x1 = a.x + nx * (widthA / 2);
+          const y1 = a.y + ny * (widthA / 2);
+          const x2 = a.x - nx * (widthA / 2);
+          const y2 = a.y - ny * (widthA / 2);
+          const x3 = b.x - nx * (widthB / 2);
+          const y3 = b.y - ny * (widthB / 2);
+          const x4 = b.x + nx * (widthB / 2);
+          const y4 = b.y + ny * (widthB / 2);
 
-        // Gradient along segment
-        const grad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
-        grad.addColorStop(
-          0,
-          `hsla(${hueA}, ${satA}%, ${litA}%, ${alphaA})`,
-        );
-        grad.addColorStop(
-          1,
-          `hsla(${hueB}, ${satB}%, ${litB}%, ${alphaB})`,
-        );
+          // Gradient along segment
+          const grad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+          grad.addColorStop(
+            0,
+            `hsla(${hueA}, ${satA}%, ${litA}%, ${alphaA})`,
+          );
+          grad.addColorStop(
+            1,
+            `hsla(${hueB}, ${satB}%, ${litB}%, ${alphaB})`,
+          );
 
-        ctx.save();
-        ctx.fillStyle = grad;
-        ctx.shadowColor = `hsl(${hueA}, ${satA}%, ${litA}%)`;
-        ctx.shadowBlur = GLOW_BLUR * tA;
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x4, y4);
-        ctx.lineTo(x3, y3);
-        ctx.lineTo(x2, y2);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
+          ctx.save();
+          ctx.fillStyle = grad;
+          ctx.shadowColor = `hsl(${hueA}, ${satA}%, ${litA}%)`;
+          ctx.shadowBlur = GLOW_BLUR * tA;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x4, y4);
+          ctx.lineTo(x3, y3);
+          ctx.lineTo(x2, y2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
       }
 
       // Bright head dot
@@ -204,37 +204,47 @@ export const CursorTrail: React.FC<CursorTrailProps> = ({ disabled = false }) =>
         {
           x: e.clientX,
           y: e.clientY,
-          vx: 0,
-          vy: 0,
           speed,
           timestamp: now,
         },
         ...pointsRef.current.slice(0, MAX_POINTS - 1),
       ];
+
+      if (rafIdRef.current === null) {
+        rafIdRef.current = requestAnimationFrame(draw);
+      }
     };
 
     const handleMouseLeave = () => {
       isVisibleRef.current = false;
       lastMouseRef.current = null;
+      pointsRef.current = [];
+      if (rafIdRef.current !== null) {
+        cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = null;
+      }
+      ctx?.clearRect(0, 0, window.innerWidth, window.innerHeight);
     };
 
     /* ---- init ---- */
     resizeCanvas();
-    rafIdRef.current = requestAnimationFrame(draw);
 
     window.addEventListener('resize', resizeCanvas);
     window.addEventListener('mousemove', handleMouseMove);
     window.addEventListener('mouseleave', handleMouseLeave);
 
     return () => {
-      if (rafIdRef.current !== null) cancelAnimationFrame(rafIdRef.current);
+      if (rafIdRef.current !== null) {
+        cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = null;
+      }
       window.removeEventListener('resize', resizeCanvas);
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mouseleave', handleMouseLeave);
     };
   }, [disabled, reducedMotionPref]);
 
-  if (disabled) return null;
+  if (disabled || reducedMotionPref) return null;
 
   return (
     <canvas

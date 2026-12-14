@@ -16,6 +16,10 @@ html, body, #root {
   overflow-x: clip;
 }
 
+html.theme-cyber body {
+  background-color: #08090E;
+}
+
 /* Shared Subtle Grid Background */
 .bg-grid-pattern {
   background-image:

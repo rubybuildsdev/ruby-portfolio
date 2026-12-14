@@ -86,40 +86,62 @@ const TypingHeading: React.FC<{
   );
 };
 
-// Hook for 3D tilt on hover (Hero glass cards)
-function useTilt3D(maxDeg: number = 12) {
-  const [tiltStyle, setTiltStyle] = useState<React.CSSProperties>({
-    transform: 'perspective(800px) rotateX(0deg) rotateY(0deg)',
-    transition: 'transform 0.4s ease-out',
-  });
-  const [sheenPos, setSheenPos] = useState({ x: 50, y: 50 });
+// Hook for 3D tilt on hover (Hero glass cards) — updates CSS transform and
+// sheen CSS variables directly via rAF so mouse movement never triggers re-renders.
+function useTilt3D(maxDeg: number = 12, disabled: boolean = false) {
+  const targetRef = useRef<HTMLDivElement | null>(null);
+  const rafRef = useRef<number | null>(null);
 
-  const onMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    const el = e.currentTarget;
+  const resetEl = useCallback((el: HTMLDivElement | null) => {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
     if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    const dx = (e.clientX - cx) / (rect.width / 2);
-    const dy = (e.clientY - cy) / (rect.height / 2);
-    const rotateX = -dy * maxDeg;
-    const rotateY = dx * maxDeg;
-    setTiltStyle({
-      transform: `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`,
-      transition: 'transform 0.1s ease-out',
-    });
-    setSheenPos({ x: 50 - dx * 40, y: 50 - dy * 40 });
-  }, [maxDeg]);
-
-  const onMouseLeave = useCallback(() => {
-    setTiltStyle({
-      transform: 'perspective(800px) rotateX(0deg) rotateY(0deg)',
-      transition: 'transform 0.4s ease-out',
-    });
-    setSheenPos({ x: 50, y: 50 });
+    el.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg)';
+    el.style.transition = 'transform 0.4s ease-out';
+    el.style.setProperty('--sheen-x', '50%');
+    el.style.setProperty('--sheen-y', '50%');
   }, []);
 
-  return { tiltStyle, sheenPos, onMouseMove, onMouseLeave };
+  useEffect(() => {
+    if (disabled) resetEl(targetRef.current);
+    return () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    };
+  }, [disabled, resetEl]);
+
+  const onMouseMove = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      if (disabled) return;
+      const el = e.currentTarget;
+      targetRef.current = el;
+      const clientX = e.clientX;
+      const clientY = e.clientY;
+      if (rafRef.current !== null) return;
+      rafRef.current = requestAnimationFrame(() => {
+        rafRef.current = null;
+        const rect = el.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        const dx = (clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
+        const dy = (clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
+        el.style.transform = `perspective(800px) rotateX(${-dy * maxDeg}deg) rotateY(${dx * maxDeg}deg)`;
+        el.style.transition = 'transform 0.1s ease-out';
+        el.style.setProperty('--sheen-x', `${50 - dx * 40}%`);
+        el.style.setProperty('--sheen-y', `${50 - dy * 40}%`);
+      });
+    },
+    [maxDeg, disabled]
+  );
+
+  const onMouseLeave = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      resetEl(e.currentTarget);
+    },
+    [resetEl]
+  );
+
+  return { onMouseMove, onMouseLeave };
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
@@ -140,16 +162,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   }, []);
 
   useEffect(() => {
-    const t1 = dragResetTimer1Ref.current;
-    const t2 = dragResetTimer2Ref.current;
     return () => {
-      if (t1) clearTimeout(t1);
-      if (t2) clearTimeout(t2);
+      if (dragResetTimer1Ref.current) clearTimeout(dragResetTimer1Ref.current);
+      if (dragResetTimer2Ref.current) clearTimeout(dragResetTimer2Ref.current);
     };
   }, []);
 
-  const card1Tilt = useTilt3D(12);
-  const card2Tilt = useTilt3D(12);
+  const card1Tilt = useTilt3D(12, isOptimized);
+  const card2Tilt = useTilt3D(12, isOptimized);
   const activeStack = FOCUS_STACKS[stackIndex];
 
   return (
@@ -194,85 +214,91 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         <h1 className="w-full flex flex-col items-center relative z-10 space-y-1 md:space-y-3 m-0 p-0">
 
           {/* CODE */}
-          <motion.div
-            drag
-            dragConstraints={heroAreaRef}
-            dragElastic={0.12}
-            dragMomentum={false}
-            whileHover={{ scale: 1.03 }}
-            whileDrag={{
-              scale: 1.08,
-              rotate: 3,
-              zIndex: 50,
-              filter: 'drop-shadow(0 12px 30px rgba(204,255,0,0.4))',
-              cursor: 'grabbing',
-            }}
-            onDragStart={onFirstDrag}
-            className="w-full flex justify-start pl-[4%] sm:pl-[8%] md:pl-[22%] relative z-30 cursor-grab"
-            style={{ touchAction: 'none' }}
-          >
-            <TypingHeading
-              text={portfolioConfig.hero.heading1}
-              delayMs={150}
-              speedMs={120}
-              textColorClass="text-[#CCFF00]"
-              className="text-[clamp(3.2rem,11vw,165px)] font-black leading-[0.85] tracking-tighter m-0 p-0 uppercase select-none transition-transform hover:scale-[1.02]"
-            />
-          </motion.div>
+          <div className="w-full flex justify-start pl-[4%] sm:pl-[8%] md:pl-[22%] relative z-30">
+            <motion.div
+              drag
+              dragConstraints={heroAreaRef}
+              dragElastic={0.12}
+              dragMomentum={false}
+              whileHover={{ scale: 1.03 }}
+              whileDrag={{
+                scale: 1.08,
+                rotate: 3,
+                zIndex: 50,
+                filter: 'drop-shadow(0 12px 30px rgba(204,255,0,0.4))',
+                cursor: 'grabbing',
+              }}
+              onDragStart={onFirstDrag}
+              className="w-fit cursor-grab"
+              style={{ touchAction: 'none' }}
+            >
+              <TypingHeading
+                text={portfolioConfig.hero.heading1}
+                delayMs={150}
+                speedMs={120}
+                textColorClass="text-[#CCFF00]"
+                className="text-[clamp(3.2rem,11vw,165px)] font-black leading-[0.85] tracking-tighter m-0 p-0 uppercase select-none transition-transform hover:scale-[1.02]"
+              />
+            </motion.div>
+          </div>
 
           {/* LEARN */}
-          <motion.div
-            drag
-            dragConstraints={heroAreaRef}
-            dragElastic={0.12}
-            dragMomentum={false}
-            whileHover={{ scale: 1.03 }}
-            whileDrag={{
-              scale: 1.08,
-              rotate: 3,
-              zIndex: 50,
-              filter: 'drop-shadow(0 12px 30px rgba(204,255,0,0.4))',
-              cursor: 'grabbing',
-            }}
-            onDragStart={onFirstDrag}
-            className="w-full flex justify-center relative z-20 cursor-grab"
-            style={{ touchAction: 'none' }}
-          >
-            <TypingHeading
-              text={portfolioConfig.hero.heading2}
-              delayMs={700}
-              speedMs={110}
-              textColorClass="text-white"
-              className="text-[clamp(3.8rem,14vw,220px)] font-black leading-[0.85] tracking-tighter m-0 p-0 uppercase select-none transition-transform hover:scale-[1.02]"
-            />
-          </motion.div>
+          <div className="w-full flex justify-center relative z-20">
+            <motion.div
+              drag
+              dragConstraints={heroAreaRef}
+              dragElastic={0.12}
+              dragMomentum={false}
+              whileHover={{ scale: 1.03 }}
+              whileDrag={{
+                scale: 1.08,
+                rotate: 3,
+                zIndex: 50,
+                filter: 'drop-shadow(0 12px 30px rgba(204,255,0,0.4))',
+                cursor: 'grabbing',
+              }}
+              onDragStart={onFirstDrag}
+              className="w-fit cursor-grab"
+              style={{ touchAction: 'none' }}
+            >
+              <TypingHeading
+                text={portfolioConfig.hero.heading2}
+                delayMs={700}
+                speedMs={110}
+                textColorClass="text-white"
+                className="text-[clamp(3.8rem,14vw,220px)] font-black leading-[0.85] tracking-tighter m-0 p-0 uppercase select-none transition-transform hover:scale-[1.02]"
+              />
+            </motion.div>
+          </div>
 
           {/* REPEAT */}
-          <motion.div
-            drag
-            dragConstraints={heroAreaRef}
-            dragElastic={0.12}
-            dragMomentum={false}
-            whileHover={{ scale: 1.03 }}
-            whileDrag={{
-              scale: 1.08,
-              rotate: 3,
-              zIndex: 50,
-              filter: 'drop-shadow(0 12px 30px rgba(204,255,0,0.4))',
-              cursor: 'grabbing',
-            }}
-            onDragStart={onFirstDrag}
-            className="w-full flex justify-start pl-[8%] sm:pl-[14%] md:pl-[28%] relative z-10 cursor-grab"
-            style={{ touchAction: 'none' }}
-          >
-            <TypingHeading
-              text={portfolioConfig.hero.heading3}
-              delayMs={1350}
-              speedMs={100}
-              textColorClass="text-white"
-              className="text-[clamp(3.2rem,11vw,165px)] font-black leading-[0.85] tracking-tighter m-0 p-0 uppercase select-none transition-transform hover:scale-[1.02]"
-            />
-          </motion.div>
+          <div className="w-full flex justify-start pl-[8%] sm:pl-[14%] md:pl-[28%] relative z-10">
+            <motion.div
+              drag
+              dragConstraints={heroAreaRef}
+              dragElastic={0.12}
+              dragMomentum={false}
+              whileHover={{ scale: 1.03 }}
+              whileDrag={{
+                scale: 1.08,
+                rotate: 3,
+                zIndex: 50,
+                filter: 'drop-shadow(0 12px 30px rgba(204,255,0,0.4))',
+                cursor: 'grabbing',
+              }}
+              onDragStart={onFirstDrag}
+              className="w-fit cursor-grab"
+              style={{ touchAction: 'none' }}
+            >
+              <TypingHeading
+                text={portfolioConfig.hero.heading3}
+                delayMs={1350}
+                speedMs={100}
+                textColorClass="text-white"
+                className="text-[clamp(3.2rem,11vw,165px)] font-black leading-[0.85] tracking-tighter m-0 p-0 uppercase select-none transition-transform hover:scale-[1.02]"
+              />
+            </motion.div>
+          </div>
 
         </h1>
 
@@ -320,8 +346,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   isDraggingCard1Ref.current = false;
                 }, 50);
               }}
-              onMouseMove={card1Tilt.onMouseMove}
-              onMouseLeave={card1Tilt.onMouseLeave}
               onClick={() => {
                 if (isDraggingCard1Ref.current) return;
                 setStackIndex((prev) => (prev + 1) % FOCUS_STACKS.length);
@@ -339,9 +363,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               style={{ touchAction: 'none' }}
             >
               <div
+                onMouseMove={card1Tilt.onMouseMove}
+                onMouseLeave={card1Tilt.onMouseLeave}
                 className="glass-fallback-bright w-40 sm:w-48 md:w-56 aspect-[3/3.6] bg-white/20 backdrop-blur-xl border border-white/40 rounded-[1.6rem] sm:rounded-[2rem] p-4 sm:p-5 flex flex-col items-center justify-center rotate-[-8deg] sm:rotate-[-10deg] shadow-2xl hover:rotate-0 hover:bg-white/30 transition-all duration-500 group hover:shadow-[0_20px_40px_rgba(204,255,0,0.25)] relative overflow-hidden"
                 style={{
-                  ...card1Tilt.tiltStyle,
+                  transform: 'perspective(800px) rotateX(0deg) rotateY(0deg)',
+                  transition: 'transform 0.4s ease-out',
                   backdropFilter: 'blur(16px)',
                   WebkitBackdropFilter: 'blur(16px)',
                 }}
@@ -349,7 +376,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 <div
                   className="absolute inset-0 rounded-[1.6rem] sm:rounded-[2rem] opacity-15 pointer-events-none"
                   style={{
-                    background: `radial-gradient(circle at ${card1Tilt.sheenPos.x}% ${card1Tilt.sheenPos.y}%, rgba(255,255,255,0.8) 0%, transparent 60%)`,
+                    background: 'radial-gradient(circle at var(--sheen-x, 50%) var(--sheen-y, 50%), rgba(255,255,255,0.8) 0%, transparent 60%)',
                   }}
                 />
                 <div className="w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-black/85 rounded-full flex items-center justify-center mb-2 sm:mb-3 shadow-inner border-2 sm:border-[3px] border-white/50 overflow-hidden gap-1 sm:gap-1.5 p-1.5 sm:p-2 group-hover:scale-110 transition-transform">
@@ -408,34 +435,40 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   isDraggingCard2Ref.current = false;
                 }, 50);
               }}
-              onMouseMove={card2Tilt.onMouseMove}
-              onMouseLeave={card2Tilt.onMouseLeave}
               className="cursor-grab"
               style={{ touchAction: 'none' }}
             >
-              <a
-                href={portfolioConfig.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                draggable={false}
-                onClick={(e) => {
-                  if (isDraggingCard2Ref.current) {
-                    e.preventDefault();
-                  }
-                }}
-                className="glass-fallback-bright w-40 sm:w-48 md:w-56 aspect-[3/3.6] bg-white/20 backdrop-blur-xl border border-white/40 rounded-[1.6rem] sm:rounded-[2rem] p-4 sm:p-5 flex flex-col items-center justify-center rotate-[8deg] sm:rotate-[10deg] shadow-2xl hover:rotate-0 hover:bg-white/30 transition-all duration-500 group hover:shadow-[0_20px_40px_rgba(204,255,0,0.25)] relative overflow-hidden"
+              <div
+                onMouseMove={card2Tilt.onMouseMove}
+                onMouseLeave={card2Tilt.onMouseLeave}
+                className="w-40 sm:w-48 md:w-56 aspect-[3/3.6] rounded-[1.6rem] sm:rounded-[2rem] rotate-[8deg] sm:rotate-[10deg] shadow-2xl hover:rotate-0 transition-all duration-500 group hover:shadow-[0_20px_40px_rgba(204,255,0,0.25)] relative overflow-hidden"
                 style={{
-                  ...card2Tilt.tiltStyle,
-                  backdropFilter: 'blur(16px)',
-                  WebkitBackdropFilter: 'blur(16px)',
+                  transform: 'perspective(800px) rotateX(0deg) rotateY(0deg)',
+                  transition: 'transform 0.4s ease-out',
                 }}
               >
-                <div
-                  className="absolute inset-0 rounded-[1.6rem] sm:rounded-[2rem] opacity-15 pointer-events-none"
-                  style={{
-                    background: `radial-gradient(circle at ${card2Tilt.sheenPos.x}% ${card2Tilt.sheenPos.y}%, rgba(255,255,255,0.8) 0%, transparent 60%)`,
+                <a
+                  href={portfolioConfig.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  draggable={false}
+                  onClick={(e) => {
+                    if (isDraggingCard2Ref.current) {
+                      e.preventDefault();
+                    }
                   }}
-                />
+                  className="glass-fallback-bright w-full h-full bg-white/20 backdrop-blur-xl border border-white/40 rounded-[1.6rem] sm:rounded-[2rem] p-4 sm:p-5 flex flex-col items-center justify-center hover:bg-white/30 transition-colors relative overflow-hidden"
+                  style={{
+                    backdropFilter: 'blur(16px)',
+                    WebkitBackdropFilter: 'blur(16px)',
+                  }}
+                >
+                  <div
+                    className="absolute inset-0 rounded-[1.6rem] sm:rounded-[2rem] opacity-15 pointer-events-none"
+                    style={{
+                      background: 'radial-gradient(circle at var(--sheen-x, 50%) var(--sheen-y, 50%), rgba(255,255,255,0.8) 0%, transparent 60%)',
+                    }}
+                  />
                 <div className="w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-black rounded-full flex items-center justify-center mb-2 sm:mb-3 shadow-inner border-2 sm:border-[3px] border-white/50 overflow-hidden text-white group-hover:scale-110 group-hover:bg-[#CCFF00] group-hover:text-black transition-all duration-300">
                   <GithubIcon className="w-8 h-8 sm:w-9 sm:h-9 md:w-11 md:h-11 transition-colors" />
                 </div>
@@ -453,7 +486,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     {portfolioConfig.hero.card2.status}
                   </p>
                 </div>
-              </a>
+                </a>
+              </div>
             </motion.div>
           </motion.div>
 

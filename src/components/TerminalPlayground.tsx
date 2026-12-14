@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotionConfig } from 'motion/react';
 import { portfolioConfig } from '../data/portfolioData';
 import { Terminal, CornerDownLeft, Sparkles, CheckCircle2, RotateCcw, Palette, ExternalLink, Volume2, VolumeOff } from 'lucide-react';
 import { playKeyClickSound, playSuccessSound, playErrorSound } from '../lib/soundFx';
@@ -53,8 +53,10 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
   const [historyIndex, setHistoryIndex] = useState<number>(-1);
   const [isRunningTest, setIsRunningTest] = useState(false);
 
+  const reduceMotion = Boolean(useReducedMotionConfig()) || isOptimized;
+
   // Auto-demo state
-  const [isAutoDemo, setIsAutoDemo] = useState(true);
+  const [isAutoDemo, setIsAutoDemo] = useState(() => !reduceMotion);
   const autoDemoTimers = useRef<number[]>([]);
   const actionTimers = useRef<number[]>([]);
   const autoDemoStarted = useRef(false);
@@ -89,6 +91,13 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
     },
   ]);
 
+  // Ensure direct #playground hash links scroll into view once this lazy chunk mounts
+  useEffect(() => {
+    if (window.location.hash === '#playground') {
+      sectionRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
+  }, [reduceMotion]);
+
   // Auto-scroll terminal logs ONLY inside the container, never scrolling the browser window
   useEffect(() => {
     if (logsContainerRef.current) {
@@ -110,20 +119,25 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
   ];
 
   const triggerShake = useCallback(() => {
+    if (reduceMotion) return;
     setIsShaking(true);
     const id = window.setTimeout(() => setIsShaking(false), 300);
     actionTimers.current.push(id);
-  }, []);
+  }, [reduceMotion]);
 
-
-
-  const handleCommandExecution = (command: string) => {
+  const handleCommandExecution = (
+    command: string,
+    options?: { isAutoDemo?: boolean }
+  ) => {
     const trimmed = command.trim();
     if (!trimmed) return;
+    const isDemo = Boolean(options?.isAutoDemo);
 
-    // Record in history
-    setHistory((prev) => [...prev, trimmed]);
-    setHistoryIndex(-1);
+    // Record only user-entered commands in history
+    if (!isDemo) {
+      setHistory((prev) => [...prev, trimmed]);
+      setHistoryIndex(-1);
+    }
 
     // Push user command echo
     const userEcho: TerminalOutput = {
@@ -269,7 +283,7 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
         ),
       };
     } else if (lower === 'run test' || lower === 'test' || lower === 'npm test') {
-      triggerShake();
+      if (!isDemo) triggerShake();
       setIsRunningTest(true);
       setOutputs((prev) => [...prev, userEcho]);
 
@@ -304,8 +318,8 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
           },
         ]);
         setIsRunningTest(false);
-        playSuccessSound();
-        if (!isOptimized) {
+        if (!isDemo) playSuccessSound();
+        if (!reduceMotion && !isDemo) {
           setShowSparkBurst(true);
           const sparkId = window.setTimeout(() => setShowSparkBurst(false), 750);
           actionTimers.current.push(sparkId);
@@ -344,7 +358,7 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
           </div>
         ),
       };
-    } else if (lower.includes('lite') || lower.includes('optimize')) {
+    } else if (lower === 'lite --toggle' || lower === 'lite' || lower === 'optimize') {
       if (onToggleOptimize) {
         onToggleOptimize();
       }
@@ -358,7 +372,7 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
           </div>
         ),
       };
-    } else if (lower.includes('theme')) {
+    } else if (lower === 'theme --toggle' || lower === 'theme') {
       onToggleTheme();
       const nextTheme = theme === 'classic' ? 'Cyber Dark Monochrome' : 'Classic Electric Blue';
       responseOutput = {
@@ -445,11 +459,16 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
       };
     }
 
-    if (responseOutput.type !== 'error') {
+    if (responseOutput.type !== 'error' && !isDemo) {
       playSuccessSound();
     }
     setOutputs((prev) => [...prev, userEcho, responseOutput]);
   };
+
+  const executeCommandRef = useRef(handleCommandExecution);
+  useEffect(() => {
+    executeCommandRef.current = handleCommandExecution;
+  });
 
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -499,8 +518,16 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
     autoDemoTimers.current = [];
   }, [isAutoDemo]);
 
-  // Auto-demo with IntersectionObserver
+  // Auto-demo with IntersectionObserver (disabled in Lite Mode / reduced motion)
   useEffect(() => {
+    if (reduceMotion) {
+      autoDemoTimers.current.forEach((id) => {
+        clearTimeout(id);
+        clearInterval(id);
+      });
+      autoDemoTimers.current = [];
+      return;
+    }
     if (!isAutoDemo || autoDemoStarted.current) return;
 
     const section = sectionRef.current;
@@ -527,7 +554,7 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
                   clearInterval(interval);
                   const execTimer = window.setTimeout(() => {
                     setInputVal('');
-                    handleCommandExecution(cmd);
+                    executeCommandRef.current(cmd, { isAutoDemo: true });
                   }, 200);
                   autoDemoTimers.current.push(execTimer);
                 }
@@ -556,9 +583,7 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
     return () => {
       observer.disconnect();
     };
-    // handleCommandExecution is intentionally omitted to avoid re-triggering
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAutoDemo]);
+  }, [isAutoDemo, reduceMotion]);
 
   // Cleanup all timers on unmount
   useEffect(() => {

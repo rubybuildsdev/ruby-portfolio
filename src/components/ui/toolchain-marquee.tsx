@@ -5,10 +5,8 @@ import {
   motion,
   useAnimationFrame,
   useMotionValue,
-  useReducedMotion,
+  useReducedMotionConfig,
 } from "motion/react";
-
-import { cn } from "@/lib/utils";
 
 import styles from "./toolchain-marquee-utils/toolchain-marquee.module.css";
 
@@ -23,8 +21,7 @@ export type ToolchainMarqueeProps = Omit<
   React.HTMLAttributes<HTMLDivElement>,
   "children"
 > & {
-  items?: ToolchainItem[];
-  stacks?: ToolchainItem[][];
+  stacks: ToolchainItem[][];
   duration?: number;
   rows?: number;
 };
@@ -70,13 +67,11 @@ function ToolchainRow({
   direction,
   duration,
   items,
-  paused,
   reduceMotion,
 }: {
   direction: "left" | "right";
   duration: number;
   items: ToolchainItem[];
-  paused: boolean;
   reduceMotion: boolean;
 }) {
   const viewportRef = React.useRef<HTMLDivElement>(null);
@@ -108,7 +103,7 @@ function ToolchainRow({
   }, [items]);
 
   useAnimationFrame((_time, delta) => {
-    if (reduceMotion || paused || hovered) return;
+    if (reduceMotion || hovered) return;
 
     const groupWidth = groupRef.current?.offsetWidth ?? 0;
     if (groupWidth === 0) return;
@@ -155,26 +150,20 @@ function ToolchainRow({
 export function ToolchainMarquee({
   className,
   duration = 22,
-  items,
   rows = 2,
   stacks,
   ...props
 }: ToolchainMarqueeProps) {
-  const reduceMotion = Boolean(useReducedMotion());
+  const reduceMotion = Boolean(useReducedMotionConfig());
   const rowCount = Math.max(1, Math.min(8, Math.round(rows)));
-  const customStacks = stacks?.filter((stack) => stack.length > 0);
-  const resolvedStacks = customStacks?.length
-    ? customStacks
-    : items?.length
-      ? [items]
-      : [];
+  const resolvedStacks = stacks.filter((stack) => stack.length > 0);
 
   if (resolvedStacks.length === 0) return null;
 
   return (
     <div
       {...props}
-      className={cn(styles.root, className)}
+      className={className ? `${styles.root} ${className}` : styles.root}
       data-slot="toolchain-marquee"
       data-reduced-motion={reduceMotion || undefined}
     >
@@ -185,7 +174,6 @@ export function ToolchainMarquee({
             duration={duration * (1 + ((index % 3) - 1) * 0.06)}
             items={resolvedStacks[index % resolvedStacks.length]}
             key={index}
-            paused={false}
             reduceMotion={reduceMotion}
           />
         ))}

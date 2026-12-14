@@ -82,14 +82,23 @@ export const Navbar: React.FC<NavbarProps> = ({
     checkState();
     const timer = setTimeout(checkState, 80);
 
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onScrollOrResize) : null;
+    if (resizeObserver && document.body) {
+      resizeObserver.observe(document.body);
+    }
+
     window.addEventListener('scroll', onScrollOrResize, { passive: true });
     window.addEventListener('resize', onScrollOrResize);
+    window.addEventListener('hashchange', onScrollOrResize);
 
     return () => {
       clearTimeout(timer);
+      resizeObserver?.disconnect();
       if (rafId !== null) cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScrollOrResize);
       window.removeEventListener('resize', onScrollOrResize);
+      window.removeEventListener('hashchange', onScrollOrResize);
     };
   }, []);
 
@@ -101,17 +110,17 @@ export const Navbar: React.FC<NavbarProps> = ({
         setSettingsOpen(false);
       }
     };
-    const handleClickOutside = (e: MouseEvent) => {
+    const handleClickOutside = (e: Event) => {
       if (navContainerRef.current && !navContainerRef.current.contains(e.target as Node)) {
         setMobileMenuOpen(false);
         setSettingsOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    document.addEventListener('click', handleClickOutside);
+    document.addEventListener('pointerdown', handleClickOutside, true);
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
-      document.removeEventListener('click', handleClickOutside);
+      document.removeEventListener('pointerdown', handleClickOutside, true);
     };
   }, [mobileMenuOpen, settingsOpen]);
 

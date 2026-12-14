@@ -4,6 +4,8 @@ import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { ProfileSection } from './components/ProfileSection';
 import { ProjectsSection } from './components/ProjectsSection';
+import { JourneySection } from './components/JourneySection';
+import { ContactFooter } from './components/ContactFooter';
 import { CursorTrail } from './components/CursorTrail';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -11,12 +13,6 @@ import { playHoverSound, setSoundMuted, unlockAudioContext } from './lib/soundFx
 
 const TerminalPlayground = lazy(() =>
   import('./components/TerminalPlayground').then((m) => ({ default: m.TerminalPlayground }))
-);
-const JourneySection = lazy(() =>
-  import('./components/JourneySection').then((m) => ({ default: m.JourneySection }))
-);
-const ContactFooter = lazy(() =>
-  import('./components/ContactFooter').then((m) => ({ default: m.ContactFooter }))
 );
 
 function readStorage<T>(key: string, fallback: T, validate: (val: unknown) => val is T): T {
@@ -56,9 +52,10 @@ export function App() {
     }
   }, []);
 
-  // Persist settings & sync theme-color / lite-mode class
+  // Persist settings & sync theme-color / theme-cyber / lite-mode class
   useEffect(() => {
     writeStorage('ruby_theme', theme);
+    document.documentElement.classList.toggle('theme-cyber', theme === 'cyber');
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
       metaTheme.setAttribute('content', theme === 'cyber' ? '#08090E' : '#0038FF');
@@ -163,12 +160,10 @@ export function App() {
                 isOptimized={isOptimized}
                 onToggleOptimize={toggleOptimize}
               />
-              <JourneySection />
             </Suspense>
+            <JourneySection />
           </main>
-          <Suspense fallback={null}>
-            <ContactFooter theme={theme} />
-          </Suspense>
+          <ContactFooter theme={theme} />
         </div>
       </MotionConfig>
     </ErrorBoundary>
