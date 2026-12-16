@@ -29,7 +29,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     let rafId: number | null = null;
 
     const checkState = () => {
-      const sectionIds = ['projects', 'playground', 'contact'];
+      const sectionIds = ['projects', 'playground', 'journey', 'contact'];
       const scrollY = window.scrollY || window.pageYOffset || 0;
       const docHeight = document.documentElement.scrollHeight || document.body.scrollHeight || 1;
       const winHeight = window.innerHeight || 900;
@@ -107,6 +107,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const navLinks = [
     { label: 'Projects', href: '#projects', id: 'projects' },
     { label: 'Playground', href: '#playground', id: 'playground' },
+    { label: 'Journey', href: '#journey', id: 'journey' },
     { label: 'Contact', href: '#contact', id: 'contact' },
   ];
 
