@@ -131,7 +131,6 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({ theme = 'classic' 
           </div>
 
           <div className="flex items-center gap-4">
-            <a href="#profile" className="hover:text-white transition-colors py-1">Profile</a>
             <a href="#projects" className="hover:text-white transition-colors py-1">Projects</a>
             <a href="#journey" className="hover:text-white transition-colors py-1">Journey</a>
             <button

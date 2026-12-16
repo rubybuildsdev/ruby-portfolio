@@ -29,8 +29,8 @@ export interface CoreTechnology {
   accent: string;
 }
 
-// Single source for the core tech stack shown in the Profile marquee.
-// Icons are attached in ProfileSection; the terminal's grouped view
+// Single source for the core tech stack shown in the hero marquee.
+// Icons are attached in TechMarqueeDivider; the terminal's grouped view
 // (portfolioConfig.pillars below) intentionally keeps its own labels.
 export const coreTechnologies: CoreTechnology[] = [
   { name: 'Next.js', role: 'Full-Stack React Apps', accent: '#000000' },

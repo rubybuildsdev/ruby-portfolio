@@ -39,10 +39,9 @@ const TOOLCHAIN_STACKS: ToolchainItem[][] = [
 );
 
 /**
- * Full-width divider strip between Profile (white) and Featured Projects
- * (electric blue). The tech marquee lives here now instead of inside the
- * profile card; behaviour is unchanged (auto-scroll, pause on hover,
- * static wrapped rows under reduced motion / Lite Mode).
+ * Full-width navy strip closing the hero, right before Featured
+ * Projects. Behaviour unchanged (auto-scroll, pause on hover, static
+ * wrapped rows under reduced motion / Lite Mode).
  */
 export const TechMarqueeDivider: React.FC = () => {
   return (
