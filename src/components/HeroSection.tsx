@@ -1,9 +1,8 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { motion } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { portfolioConfig } from '../data/portfolioData';
 import { ArrowGreenLeft, ArrowGreenRight, CircularBadge } from './SvgAccents';
 import { GithubIcon, ReactIcon, NodeJsIcon } from './Icons';
-import { Typewriter } from './Typewriter';
 
 interface HeroSectionProps {
   theme?: 'classic' | 'cyber';
@@ -29,13 +28,318 @@ const FOCUS_STACKS = [
 ];
 
 // Hero badge lines (module-level so the array identity is stable across
-// renders — an inline array here used to reset the Typewriter on every
-// HeroSection re-render, pinning it on the first phrase).
+// renders — the Text Rotate interval keys off this list).
 const HERO_BADGE_PHRASES = [
   "playing with small web tools as I learn",
   "trying out little open source experiments",
   "experimenting with AI while learning",
 ];
+
+
+// Kinetic Grid hero background (own implementation, inspired by the Satori UI
+// concept on 21st.dev — no 21st source/credits used). A canvas grid whose
+// lines bend toward the pointer and ripple on click. The canvas itself is
+// pointer-events-none and listens on window, so hero text, buttons and the
+// draggable glass cards stay fully clickable/draggable and scroll is never
+// intercepted. Animation pauses off-viewport / on hidden tabs, stops once
+// settled, caps devicePixelRatio, ignores touch pointers, and renders a
+// single static frame under prefers-reduced-motion / Lite Mode.
+const KineticGrid: React.FC<{ theme?: 'classic' | 'cyber'; disabled?: boolean }> = ({
+  theme = 'classic',
+  disabled = false,
+}) => {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const reduceMotion = useReducedMotion();
+  const staticOnly = disabled || !!reduceMotion;
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const SPACING = 48;
+    const RADIUS = 190;
+    let width = 0;
+    let height = 0;
+    let raf: number | null = null;
+    let visible = true;
+    let pointerX = -9999;
+    let pointerY = -9999;
+    let strength = 0; // eases 0..1 as the pointer enters/leaves
+    let pointerInside = false;
+    const ripples: { x: number; y: number; start: number }[] = [];
+
+    const lineBase = theme === 'cyber' ? 'rgba(90,140,255,0.16)' : 'rgba(255,255,255,0.15)';
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.max(1, Math.round(width * dpr));
+      canvas.height = Math.max(1, Math.round(height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    const displace = (x: number, y: number, now: number): [number, number, number] => {
+      let dx = 0;
+      let dy = 0;
+      let glow = 0;
+      if (strength > 0.001) {
+        const vx = pointerX - x;
+        const vy = pointerY - y;
+        const dist = Math.hypot(vx, vy);
+        if (dist < RADIUS && dist > 0.001) {
+          const falloff = (1 - dist / RADIUS) ** 2;
+          const pull = falloff * 26 * strength;
+          dx += (vx / dist) * pull;
+          dy += (vy / dist) * pull;
+          glow = Math.max(glow, falloff * strength);
+        }
+      }
+      for (const ripple of ripples) {
+        const age = (now - ripple.start) / 1000;
+        const ringRadius = age * 420;
+        const vx = x - ripple.x;
+        const vy = y - ripple.y;
+        const dist = Math.hypot(vx, vy);
+        const band = Math.abs(dist - ringRadius);
+        if (band < 70 && dist > 0.001) {
+          const amp = (1 - band / 70) * Math.max(0, 1 - age / 1.1) * 16;
+          dx += (vx / dist) * amp;
+          dy += (vy / dist) * amp;
+          glow = Math.max(glow, (1 - band / 70) * Math.max(0, 1 - age / 1.1));
+        }
+      }
+      return [x + dx, y + dy, glow];
+    };
+
+    const draw = (now: number) => {
+      ctx.clearRect(0, 0, width, height);
+      const cols = Math.ceil(width / SPACING) + 1;
+      const rows = Math.ceil(height / SPACING) + 1;
+      // Vertical lines, sampled every half-cell so the bend looks smooth.
+      for (let c = 0; c < cols; c++) {
+        const x = c * SPACING;
+        ctx.beginPath();
+        for (let y = 0; y <= height + SPACING / 2; y += SPACING / 2) {
+          const [px, py] = displace(x, Math.min(y, height), now);
+          if (y === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = lineBase;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+      for (let r = 0; r < rows; r++) {
+        const y = r * SPACING;
+        ctx.beginPath();
+        for (let x = 0; x <= width + SPACING / 2; x += SPACING / 2) {
+          const [px, py] = displace(Math.min(x, width), y, now);
+          if (x === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = lineBase;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+      // Lime nodes near the pointer / ripple ring — the brutalist accent.
+      if (strength > 0.01 || ripples.length > 0) {
+        for (let c = 0; c < cols; c++) {
+          for (let r = 0; r < rows; r++) {
+            const [px, py, glow] = displace(c * SPACING, r * SPACING, now);
+            if (glow > 0.12) {
+              ctx.beginPath();
+              ctx.arc(px, py, 1.6 + glow * 2.2, 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(204,255,0,${(glow * 0.85).toFixed(3)})`;
+              ctx.fill();
+            }
+          }
+        }
+      }
+    };
+
+    const frame = (now: number) => {
+      raf = null;
+      strength += ((pointerInside ? 1 : 0) - strength) * 0.08;
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        if (now - ripples[i].start > 1150) ripples.splice(i, 1);
+      }
+      draw(now);
+      const settled = !pointerInside && ripples.length === 0 && strength < 0.01;
+      if (!settled && visible && !document.hidden) {
+        raf = requestAnimationFrame(frame);
+      } else if (settled) {
+        strength = 0;
+        draw(now); // one clean static frame, then stop burning rAF
+      }
+    };
+
+    const start = () => {
+      if (staticOnly || raf !== null || !visible || document.hidden) return;
+      raf = requestAnimationFrame(frame);
+    };
+
+    const toLocal = (clientX: number, clientY: number) => {
+      const rect = canvas.getBoundingClientRect();
+      return { x: clientX - rect.left, y: clientY - rect.top, rect };
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return; // touch: no hover bend
+      const { x, y, rect } = toLocal(e.clientX, e.clientY);
+      pointerInside = x >= 0 && y >= 0 && x <= rect.width && y <= rect.height;
+      if (pointerInside) {
+        pointerX = x;
+        pointerY = y;
+      }
+      start();
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      const { x, y, rect } = toLocal(e.clientX, e.clientY);
+      if (x < 0 || y < 0 || x > rect.width || y > rect.height) return;
+      ripples.push({ x, y, start: performance.now() });
+      if (ripples.length > 4) ripples.shift();
+      start();
+    };
+
+    const onVisibility = () => {
+      if (document.hidden) {
+        if (raf !== null) cancelAnimationFrame(raf);
+        raf = null;
+      } else {
+        start();
+      }
+    };
+
+    resize();
+    draw(performance.now());
+
+    const resizeObserver = new ResizeObserver(() => {
+      resize();
+      draw(performance.now());
+      start();
+    });
+    resizeObserver.observe(canvas);
+
+    if (staticOnly) {
+      return () => resizeObserver.disconnect();
+    }
+
+    const intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        visible = entries[0]?.isIntersecting ?? true;
+        if (!visible && raf !== null) {
+          cancelAnimationFrame(raf);
+          raf = null;
+        } else {
+          start();
+        }
+      },
+      { threshold: 0.02 }
+    );
+    intersectionObserver.observe(canvas);
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      if (raf !== null) cancelAnimationFrame(raf);
+      resizeObserver.disconnect();
+      intersectionObserver.disconnect();
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [theme, staticOnly]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-0 h-full w-full"
+      style={{
+        maskImage: 'linear-gradient(to bottom, black 72%, transparent 100%)',
+        WebkitMaskImage: 'linear-gradient(to bottom, black 72%, transparent 100%)',
+      }}
+    />
+  );
+};
+
+// Text Rotate hero badge (own implementation, Fancy Components pattern):
+// phrases swap inside a lime highlight box with a thick dark-navy border,
+// characters staggering up. Box width animates smoothly via Motion layout
+// so the pill never jumps. Reduced motion / Lite Mode: plain swap, no anim.
+const TextRotateBadge: React.FC<{ phrases: string[]; disabled?: boolean }> = ({
+  phrases,
+  disabled = false,
+}) => {
+  const reduceMotion = useReducedMotion();
+  const still = disabled || !!reduceMotion;
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (phrases.length < 2) return;
+    const id = setInterval(() => {
+      if (!document.hidden) setIndex((prev) => (prev + 1) % phrases.length);
+    }, 3000);
+    return () => clearInterval(id);
+  }, [phrases]);
+
+  const phrase = phrases[index % phrases.length];
+
+  return (
+    <span className="inline-flex min-w-0 items-center">
+      <span className="sr-only">{phrases.join('. ')}</span>
+      <motion.span
+        layout={!still}
+        transition={{ layout: { type: 'spring', stiffness: 320, damping: 32 } }}
+        aria-hidden="true"
+        className="inline-flex h-7 sm:h-8 items-center overflow-hidden whitespace-nowrap rounded-md border-2 border-[#00145C] bg-[#CCFF00] px-2.5 sm:px-3 text-[11px] sm:text-sm font-bold text-[#00145C] shadow-[3px_3px_0_#00145C]"
+      >
+        {still ? (
+          <span>{phrase}</span>
+        ) : (
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={phrase}
+              className="inline-flex"
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              variants={{
+                visible: { transition: { staggerChildren: 0.012 } },
+                exit: { transition: { staggerChildren: 0.006, staggerDirection: -1 } },
+              }}
+            >
+              {phrase.split('').map((char, i) => (
+                <motion.span
+                  key={`${phrase}-${i}`}
+                  className="inline-block"
+                  variants={{
+                    hidden: { y: '110%', opacity: 0, rotateX: 70 },
+                    visible: {
+                      y: '0%',
+                      opacity: 1,
+                      rotateX: 0,
+                      transition: { type: 'spring', stiffness: 420, damping: 30 },
+                    },
+                    exit: { y: '-110%', opacity: 0, transition: { duration: 0.14 } },
+                  }}
+                >
+                  {char === ' ' ? '\u00A0' : char}
+                </motion.span>
+              ))}
+            </motion.span>
+          </AnimatePresence>
+        )}
+      </motion.span>
+    </span>
+  );
+};
 
 // Component for typewriter-style heading reveal (renders as span inside unified h1)
 const TypingHeading: React.FC<{
@@ -177,6 +481,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       ref={heroAreaRef}
       className="relative z-10 pt-16 sm:pt-20 md:pt-24 lg:pt-28 pb-20 md:pb-32 px-4 flex flex-col items-center justify-center w-full max-w-[1440px] mx-auto overflow-hidden"
     >
+      <KineticGrid theme={theme} disabled={isOptimized} />
+
       {/* Ambient Cyber Theme Glow (Normal Mode only) */}
       {theme === 'cyber' && !isOptimized && (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
@@ -185,7 +491,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </div>
       )}
 
-      {/* Subtitle / Status Pill with Live Looping Typewriter */}
+      {/* Subtitle / Status Pill with Text Rotate highlight badge */}
       <motion.div
         initial={{ opacity: 0, y: -15 }}
         animate={{ opacity: 1, y: 0 }}
@@ -193,14 +499,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         className="glass-fallback-dark relative z-10 flex items-center gap-2 sm:gap-2.5 bg-black/40 backdrop-blur-md border border-white/30 px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-full mb-6 sm:mb-8 md:mb-12 text-white text-xs md:text-sm font-semibold shadow-xl max-w-[calc(100vw-2rem)]"
       >
         <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[#CCFF00] animate-ping shrink-0"></span>
-        <Typewriter
-          phrases={HERO_BADGE_PHRASES}
-          typingSpeed={75}
-          deletingSpeed={40}
-          delayBetween={2200}
-          className="text-white font-medium min-w-[170px] sm:min-w-[340px] truncate sm:overflow-visible"
-          cursorClassName="text-[#CCFF00]"
-        />
+        <TextRotateBadge phrases={HERO_BADGE_PHRASES} disabled={isOptimized} />
         <span className="hidden sm:inline text-white/40">•</span>
         <span className="hidden sm:inline text-[#CCFF00] font-bold text-xs uppercase tracking-wider">
           Always Curious
