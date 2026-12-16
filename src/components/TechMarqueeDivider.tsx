@@ -54,19 +54,17 @@ const TOOLCHAIN_STACKS: ToolchainItem[][] = [
  */
 export const TechMarqueeDivider: React.FC = () => {
   return (
-    <div className="relative z-20 w-full bg-[#00145C] text-white border-y-4 border-[#CCFF00] px-6 md:px-10 py-5 md:py-6 overflow-hidden">
-      <div className="max-w-6xl mx-auto">
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-xs font-black uppercase tracking-widest text-[#CCFF00]">
-            Core Technologies &amp; Tooling
-          </span>
-          <span className="text-[10px] font-black uppercase tracking-wider bg-[#CCFF00] text-[#00145C] px-2.5 py-0.5 rounded-none shrink-0">
-            {coreTechnologies.length} Technologies
-          </span>
-        </div>
-
-        <ToolchainMarquee stacks={TOOLCHAIN_STACKS} duration={24} rows={2} />
+    <div className="relative z-20 w-full bg-[#00145C] text-white border-y-4 border-[#CCFF00] py-5 md:py-6 overflow-hidden">
+      <div className="max-w-6xl mx-auto px-6 md:px-10">
+        <span className="text-xs font-black uppercase tracking-widest text-[#CCFF00]">
+          Core Technologies &amp; Tooling
+        </span>
       </div>
+
+      {/* Full-bleed: the marquee runs edge to edge so chips enter and
+          leave at the viewport edges instead of being cut inside the
+          padded container. */}
+      <ToolchainMarquee stacks={TOOLCHAIN_STACKS} duration={24} rows={2} />
     </div>
   );
 };

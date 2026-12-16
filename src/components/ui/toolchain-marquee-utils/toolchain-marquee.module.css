@@ -16,20 +16,6 @@
   overflow-y: visible;
   padding: 24px 0 10px 0;
   margin-top: -16px;
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent 0,
-    #000 6%,
-    #000 94%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent 0,
-    #000 6%,
-    #000 94%,
-    transparent 100%
-  );
 }
 
 .track {
@@ -117,7 +103,7 @@
    visible with no manual scrolling and no scrollbar. */
 .staticRow {
   display: flex;
-  padding: 4px 0 10px 0;
+  padding: 4px 1.5rem 10px;
 }
 
 .staticRow .group {
