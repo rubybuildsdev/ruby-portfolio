@@ -3,6 +3,7 @@ import { MotionConfig } from 'motion/react';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { ProfileSection } from './components/ProfileSection';
+import { TechMarqueeDivider } from './components/TechMarqueeDivider';
 import { ProjectsSection } from './components/ProjectsSection';
 import { JourneySection } from './components/JourneySection';
 import { ContactFooter } from './components/ContactFooter';
@@ -150,6 +151,7 @@ export function App() {
           <main id="main-content" className="flex-1 flex flex-col w-full relative z-10">
             <HeroSection theme={theme} isOptimized={isOptimized} />
             <ProfileSection isOptimized={isOptimized} />
+            <TechMarqueeDivider />
             <ProjectsSection theme={theme} isOptimized={isOptimized} />
             <Suspense fallback={null}>
               <TerminalPlayground

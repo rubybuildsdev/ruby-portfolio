@@ -5,7 +5,6 @@ import {
   useMotionValue,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
 } from 'motion/react';
 
@@ -30,14 +29,6 @@ export const ProfileAvatar: React.FC<ProfileAvatarProps> = ({ isOptimized = fals
   const [greeting, setGreeting] = useState<string | null>(null);
   const glowOpacity = useMotionValue(0);
 
-  // 2D offset shadow parallax values (no 3D tilt on avatar)
-  const rawOffsetX = useMotionValue(0);
-  const rawOffsetY = useMotionValue(0);
-  const shadowBlueX = useSpring(rawOffsetX, { stiffness: 220, damping: 24 });
-  const shadowBlueY = useSpring(rawOffsetY, { stiffness: 220, damping: 24 });
-  const shadowNeonX = useTransform(shadowBlueX, (v) => -v);
-  const shadowNeonY = useTransform(shadowBlueY, (v) => -v);
-
   // Scroll-linked parallax
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -49,15 +40,13 @@ export const ProfileAvatar: React.FC<ProfileAvatarProps> = ({ isOptimized = fals
     reduceMotion ? [0, 0] : [-24, 24]
   );
 
-  // Glow & 2D shadow parallax reacting to cursor position
+  // Ambient glow reacting to cursor distance
   useEffect(() => {
     if (
       reduceMotion ||
       window.matchMedia('(pointer: coarse)').matches ||
       typeof window === 'undefined'
     ) {
-      rawOffsetX.set(0);
-      rawOffsetY.set(0);
       return;
     }
 
@@ -79,11 +68,6 @@ export const ProfileAvatar: React.FC<ProfileAvatarProps> = ({ isOptimized = fals
         const proximity = Math.max(0, 1 - distance / maxDistance);
         glowOpacity.set(proximity);
 
-        // Shift backing shadow layers in 2D proportional to cursor vector
-        const clampedX = Math.max(-1, Math.min(1, dx / 260));
-        const clampedY = Math.max(-1, Math.min(1, dy / 260));
-        rawOffsetX.set(clampedX * 10);
-        rawOffsetY.set(clampedY * 10);
       });
     };
 
@@ -92,7 +76,7 @@ export const ProfileAvatar: React.FC<ProfileAvatarProps> = ({ isOptimized = fals
       window.removeEventListener('mousemove', handleMove);
       if (rafId !== null) cancelAnimationFrame(rafId);
     };
-  }, [reduceMotion, glowOpacity, rawOffsetX, rawOffsetY]);
+  }, [reduceMotion, glowOpacity]);
 
   useEffect(() => {
     return () => {
@@ -142,7 +126,9 @@ export const ProfileAvatar: React.FC<ProfileAvatarProps> = ({ isOptimized = fals
             )}
           </AnimatePresence>
 
-          {/* Flat Neo-Brutalist Frame Container with 2D Shadow Parallax */}
+          {/* Avatar blended into the section: no frame, border or hard
+              shadow — the photo edges fade out via mask so Ruby sits in
+              the environment instead of inside a box. */}
           <motion.div
             ref={frameRef}
             whileHover={{ y: -6 }}
@@ -158,33 +144,32 @@ export const ProfileAvatar: React.FC<ProfileAvatarProps> = ({ isOptimized = fals
                 handleGreet();
               }
             }}
-            className="group relative w-full h-[300px] sm:h-[380px] md:h-[420px] max-w-[280px] sm:max-w-[320px] md:max-w-[340px] cursor-pointer"
+            className="group relative w-full aspect-[4/5] max-w-[300px] sm:max-w-[340px] md:max-w-[360px] cursor-pointer"
           >
-            {/* Layer 1: Electric Blue Offset Shadow (2D Parallax) */}
-            <motion.div
-              style={{ x: shadowBlueX, y: shadowBlueY }}
-              className="absolute inset-0 bg-[#0038FF] rounded-none translate-x-2 translate-y-2 sm:translate-x-3 sm:translate-y-3 pointer-events-none"
+            {/* Soft ambient wash behind the photo so the fade has
+                something to melt into */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-10 bg-[radial-gradient(ellipse_at_center,rgba(0,56,255,0.16),rgba(204,255,0,0.12)_55%,transparent_75%)] blur-xl"
             />
-
-            {/* Layer 2: Neon Volt Offset Shadow (2D Parallax) */}
-            <motion.div
-              style={{ x: shadowNeonX, y: shadowNeonY }}
-              className="absolute inset-0 bg-[#CCFF00] rounded-none -translate-x-1.5 -translate-y-1.5 sm:-translate-x-2 sm:-translate-y-2 pointer-events-none"
+            <img
+              src="/images/profile/avatar-optimized.webp"
+              alt="Ruby Profile Avatar"
+              width={512}
+              height={512}
+              className="relative z-10 w-full h-full object-cover object-[center_top] group-hover:scale-[1.02] transition-transform duration-500"
+              style={{
+                maskImage:
+                  'linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 9%, black 78%, transparent 100%)',
+                WebkitMaskImage:
+                  'linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 9%, black 78%, transparent 100%)',
+                maskComposite: 'intersect',
+                WebkitMaskComposite: 'source-in',
+              }}
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
             />
-
-            {/* Layer 3: Main Flat Avatar Box Frame */}
-            <div className="relative w-full h-full rounded-none border-3 border-black bg-[#121624] overflow-hidden shadow-2xl z-10 flex items-center justify-center">
-              <img
-                src="/images/profile/avatar-optimized.webp"
-                alt="Ruby Profile Avatar"
-                width={512}
-                height={512}
-                className="w-full h-full object-cover object-center relative z-10 group-hover:scale-102 transition-transform duration-500"
-                loading="eager"
-                decoding="async"
-                fetchPriority="high"
-              />
-            </div>
           </motion.div>
         </motion.div>
       </motion.div>
