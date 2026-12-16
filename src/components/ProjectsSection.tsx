@@ -123,7 +123,7 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
       onMouseLeave={() => setHovered(false)}
       onFocus={() => setHovered(true)}
       onBlur={() => setHovered(false)}
-      className="group/cat relative block w-full text-left cursor-pointer transition-transform duration-300 motion-reduce:transition-none hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/70"
+      className="group/cat relative block w-full text-left cursor-pointer transition-transform duration-300 motion-reduce:transition-none hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0038FF]/70"
     >
       <NotchedLayers
         size={18}
@@ -319,12 +319,22 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
   return (
     <section
       id="projects"
-      className={`text-white pt-20 pb-8 md:pt-24 md:pb-10 px-6 md:px-10 relative z-20 w-full transition-colors duration-500 overflow-x-clip scroll-mt-20 md:scroll-mt-24 ${
-        theme === 'cyber' ? 'bg-[#08090E]' : 'bg-[#0038FF]'
+      className={`pt-20 pb-8 md:pt-24 md:pb-10 px-6 md:px-10 relative z-20 w-full transition-colors duration-500 overflow-x-clip scroll-mt-20 md:scroll-mt-24 ${
+        theme === 'cyber' ? 'bg-[#08090E] text-white' : 'bg-white text-[#00145C]'
       }`}
     >
       {/* Background Grid Pattern */}
-      <div className="absolute inset-0 bg-grid-pattern pointer-events-none"></div>
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          backgroundImage:
+            theme === 'cyber'
+              ? 'linear-gradient(to right, #ffffff15 1px, transparent 1px), linear-gradient(to bottom, #ffffff15 1px, transparent 1px)'
+              : 'linear-gradient(to right, rgba(0,20,92,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,20,92,0.07) 1px, transparent 1px)',
+          backgroundSize: '4rem 4rem',
+        }}
+      ></div>
 
       {/* Ambient Cyber Theme Glow (Normal Mode only) */}
       {theme === 'cyber' && !isOptimized && (
@@ -342,18 +352,18 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.6 }}
-          className="flex flex-col md:flex-row md:items-end justify-between mb-10 border-b-2 border-[#00145C]/60 pb-8 gap-4"
+          className="flex flex-col md:flex-row md:items-end justify-between mb-10 border-b-2 border-[#00145C] pb-8 gap-4"
         >
           <div>
-            <div className="inline-flex items-center gap-1.5 text-[#CCFF00] font-black text-xs uppercase tracking-wider mb-2">
+            <div className={`inline-flex items-center gap-1.5 font-black text-xs uppercase tracking-wider mb-2 px-2 py-1 border-2 border-[#00145C] shadow-[3px_3px_0_#00145C] ${theme === 'cyber' ? 'bg-[#00145C] text-[#CCFF00]' : 'bg-[#CCFF00] text-[#00145C]'}`}>
               <Sparkles className="w-4 h-4 animate-spin" style={{ animationDuration: '6s' }} aria-hidden="true" />
               <span>Projects & Explorations</span>
             </div>
-            <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tight text-white">
+            <h2 className={`text-3xl md:text-5xl font-black uppercase tracking-tight ${theme === 'cyber' ? 'text-white' : 'text-[#00145C]'}`}>
               FEATURED PROJECTS
             </h2>
           </div>
-          <p className="text-white/85 max-w-md text-sm md:text-base font-medium">
+          <p className={`max-w-md text-sm md:text-base font-medium ${theme === 'cyber' ? 'text-white/85' : 'text-[#00145C]/75'}`}>
             Browse by category, drag the deck, then click the centre card for the details.
           </p>
         </motion.div>
@@ -409,8 +419,8 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
 
         {fanProject && (
           <div className="mt-2 text-center">
-            <p className="mx-auto max-w-xl text-sm font-medium text-white/85">
-              <span className="font-black text-white">{fanProject.title}</span>
+            <p className={`mx-auto max-w-xl text-sm font-medium ${theme === 'cyber' ? 'text-white/85' : 'text-[#00145C]/75'}`}>
+              <span className={`font-black ${theme === 'cyber' ? 'text-white' : 'text-[#00145C]'}`}>{fanProject.title}</span>
               {fanProject.tagline ? ` — ${fanProject.tagline}` : ''}
             </p>
           </div>
@@ -429,7 +439,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             href={portfolioConfig.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="min-h-[44px] inline-flex items-center justify-center gap-2 sm:gap-2.5 px-4 sm:px-8 py-3 sm:py-4 rounded-none border-2 border-[#00145C] bg-[#CCFF00] text-[#00145C] font-black text-xs sm:text-sm md:text-base hover:bg-white transition-all shadow-[6px_6px_0_#00145C] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[4px_4px_0_#00145C] max-w-full"
+            className="min-h-[44px] inline-flex items-center justify-center gap-2 sm:gap-2.5 px-4 sm:px-8 py-3 sm:py-4 rounded-none border-2 border-[#00145C] bg-[#CCFF00] text-[#00145C] font-black text-xs sm:text-sm md:text-base hover:bg-[#0038FF] hover:text-white transition-all shadow-[6px_6px_0_#00145C] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[4px_4px_0_#00145C] max-w-full"
           >
             <Github className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
             <span className="sm:hidden">Inspect Repositories (@{portfolioConfig.githubUsername})</span>

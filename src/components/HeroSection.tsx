@@ -413,8 +413,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <img
             src="/images/profile/avatar-cutout.svg"
             alt="Ruby"
-            width={826}
-            height={970}
+            width={1080}
+            height={1419}
             className="block h-auto w-full"
             loading="eager"
             decoding="async"
@@ -428,7 +428,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.25 }}
-          className="relative z-30 -mt-10 flex max-w-[calc(100vw-2rem)] items-center gap-2 border-2 border-white bg-[#00145C] px-4 py-2.5 shadow-[6px_6px_0_#CCFF00] sm:px-5 sm:py-3 lg:absolute lg:bottom-12 lg:inset-x-0 lg:mx-auto lg:w-fit lg:mt-0"
+          className="relative z-40 -mt-10 flex max-w-[calc(100vw-2rem)] items-center gap-2 border-2 border-white bg-[#00145C] px-4 py-2.5 shadow-[6px_6px_0_#CCFF00] sm:px-5 sm:py-3 lg:absolute lg:bottom-12 lg:inset-x-0 lg:mx-auto lg:w-fit lg:mt-0"
         >
           <span aria-hidden="true" className="font-mono text-sm font-black text-[#CCFF00]">
             &gt;

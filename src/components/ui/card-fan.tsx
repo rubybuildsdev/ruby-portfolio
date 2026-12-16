@@ -424,7 +424,7 @@ export function CardFan({
 
   const css = `
 @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&display=swap');
-.${sc}{--ink:#CCFF00;--tx:#ffffff;--tx3:rgba(255,255,255,.55);--bezel:#00145C;--glass:rgba(0,20,92,.72);--glass-bd:rgba(204,255,0,.5);color:var(--tx)}
+.${sc}{--ink:#00145C;--tx:#00145C;--tx3:rgba(0,20,92,.45);--bezel:#00145C;--glass:rgba(0,20,92,.92);--glass-bd:#00145C;color:var(--tx)}
 @keyframes ${sc}-draw{to{stroke-dashoffset:0}}
 @keyframes ${sc}-fade{to{opacity:1}}
 @keyframes ${sc}-ink{from{opacity:0;transform:translateY(4px) rotate(-2deg);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
@@ -534,7 +534,7 @@ export function CardFan({
               className="h-2 rounded-full outline-none transition-all duration-300 focus-visible:ring-2 focus-visible:ring-white"
               style={{
                 width: i === active ? 20 : 8,
-                background: i === active ? '#CCFF00' : 'var(--tx3)',
+                background: i === active ? '#CCFF00' : 'rgba(255,255,255,.55)',
                 opacity: i === active ? 1 : 0.6,
               }}
             />
