@@ -44,10 +44,10 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({ isOptimized = fa
           transition={{ duration: 0.7 }}
           className="bg-[#F8F9FA] rounded-none p-5 sm:p-8 md:p-14 border-2 border-gray-200/90 shadow-[6px_6px_0px_#0038FF] sm:shadow-[10px_10px_0px_#0038FF] hover:border-black transition-all duration-300 relative"
         >
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center lg:items-stretch">
 
-            {/* Left Column: Neo-Brutalist Profile Avatar */}
-            <div className="lg:col-span-5 flex flex-col items-center justify-center">
+            {/* Left Column: Profile Avatar cutout, grounded at card base */}
+            <div className="lg:col-span-5 flex flex-col items-center justify-end">
               <ProfileAvatar isOptimized={isOptimized} />
             </div>
 
