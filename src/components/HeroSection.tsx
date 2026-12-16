@@ -469,7 +469,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         initial={{ opacity: 0, y: -15 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="relative z-10 flex items-center gap-2 sm:gap-2.5 rounded-full border-2 border-[#00145C] bg-[#00145C] px-3.5 sm:px-5 py-2 sm:py-2.5 shadow-[4px_4px_0_#CCFF00] mb-6 sm:mb-8 md:mb-12 max-w-[calc(100vw-2rem)]"
+        className="relative z-10 flex items-center gap-2 sm:gap-2.5 rounded-none border-2 border-[#00145C] bg-[#00145C] px-3.5 sm:px-5 py-2 sm:py-2.5 shadow-[4px_4px_0_#CCFF00] mb-6 sm:mb-8 md:mb-12 max-w-[calc(100vw-2rem)]"
       >
         <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[#CCFF00] animate-ping shrink-0"></span>
         <HeroBadgeText phrases={HERO_BADGE_PHRASES} disabled={isOptimized} />
@@ -637,7 +637,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <div
                 onMouseMove={card1Tilt.onMouseMove}
                 onMouseLeave={card1Tilt.onMouseLeave}
-                className="glass-fallback-bright w-40 sm:w-48 md:w-56 aspect-[3/3.6] bg-white/20 backdrop-blur-xl border border-white/40 rounded-[1.6rem] sm:rounded-[2rem] p-4 sm:p-5 flex flex-col items-center justify-center rotate-[-8deg] sm:rotate-[-10deg] shadow-2xl hover:rotate-0 hover:bg-white/30 transition-all duration-500 group hover:shadow-[0_20px_40px_rgba(204,255,0,0.25)] relative overflow-hidden"
+                className="glass-fallback-bright w-40 sm:w-48 md:w-56 aspect-[3/3.6] bg-white/20 backdrop-blur-xl border border-white/40 rounded-none p-4 sm:p-5 flex flex-col items-center justify-center rotate-[-8deg] sm:rotate-[-10deg] shadow-2xl hover:rotate-0 hover:bg-white/30 transition-all duration-500 group hover:shadow-[0_20px_40px_rgba(204,255,0,0.25)] relative overflow-hidden"
                 style={{
                   transform: 'perspective(800px) rotateX(0deg) rotateY(0deg)',
                   transition: 'transform 0.4s ease-out',
@@ -646,7 +646,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 }}
               >
                 <div
-                  className="absolute inset-0 rounded-[1.6rem] sm:rounded-[2rem] opacity-15 pointer-events-none"
+                  className="absolute inset-0 rounded-none opacity-15 pointer-events-none"
                   style={{
                     background: 'radial-gradient(circle at var(--sheen-x, 50%) var(--sheen-y, 50%), rgba(255,255,255,0.8) 0%, transparent 60%)',
                   }}
@@ -661,7 +661,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 </div>
 
                 <div className="text-center">
-                  <div className="inline-block bg-white text-black text-[8px] sm:text-[9px] md:text-[10px] font-black uppercase tracking-wider px-2 sm:px-2.5 py-0.5 rounded-full mb-1 shadow-sm group-hover:bg-[#CCFF00] transition-colors">
+                  <div className="inline-block bg-white text-black text-[8px] sm:text-[9px] md:text-[10px] font-black uppercase tracking-wider px-2 sm:px-2.5 py-0.5 rounded-none mb-1 shadow-sm group-hover:bg-[#CCFF00] transition-colors">
                     {activeStack.tag}
                   </div>
                   <p className="font-black text-xs sm:text-sm md:text-base text-black leading-tight drop-shadow-xs">
@@ -713,7 +713,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <div
                 onMouseMove={card2Tilt.onMouseMove}
                 onMouseLeave={card2Tilt.onMouseLeave}
-                className="w-40 sm:w-48 md:w-56 aspect-[3/3.6] rounded-[1.6rem] sm:rounded-[2rem] rotate-[8deg] sm:rotate-[10deg] shadow-2xl hover:rotate-0 transition-all duration-500 group hover:shadow-[0_20px_40px_rgba(204,255,0,0.25)] relative overflow-hidden"
+                className="w-40 sm:w-48 md:w-56 aspect-[3/3.6] rounded-none rotate-[8deg] sm:rotate-[10deg] shadow-2xl hover:rotate-0 transition-all duration-500 group hover:shadow-[0_20px_40px_rgba(204,255,0,0.25)] relative overflow-hidden"
                 style={{
                   transform: 'perspective(800px) rotateX(0deg) rotateY(0deg)',
                   transition: 'transform 0.4s ease-out',
@@ -729,14 +729,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                       e.preventDefault();
                     }
                   }}
-                  className="glass-fallback-bright w-full h-full bg-white/20 backdrop-blur-xl border border-white/40 rounded-[1.6rem] sm:rounded-[2rem] p-4 sm:p-5 flex flex-col items-center justify-center hover:bg-white/30 transition-colors relative overflow-hidden"
+                  className="glass-fallback-bright w-full h-full bg-white/20 backdrop-blur-xl border border-white/40 rounded-none p-4 sm:p-5 flex flex-col items-center justify-center hover:bg-white/30 transition-colors relative overflow-hidden"
                   style={{
                     backdropFilter: 'blur(16px)',
                     WebkitBackdropFilter: 'blur(16px)',
                   }}
                 >
                   <div
-                    className="absolute inset-0 rounded-[1.6rem] sm:rounded-[2rem] opacity-15 pointer-events-none"
+                    className="absolute inset-0 rounded-none opacity-15 pointer-events-none"
                     style={{
                       background: 'radial-gradient(circle at var(--sheen-x, 50%) var(--sheen-y, 50%), rgba(255,255,255,0.8) 0%, transparent 60%)',
                     }}
@@ -746,7 +746,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 </div>
 
                 <div className="text-center w-full">
-                  <div className="inline-block bg-black text-[#CCFF00] text-[8px] sm:text-[9px] md:text-[10px] font-black uppercase tracking-wider px-2 sm:px-2.5 py-0.5 rounded-full mb-1 shadow-sm group-hover:bg-white group-hover:text-black transition-colors">
+                  <div className="inline-block bg-black text-[#CCFF00] text-[8px] sm:text-[9px] md:text-[10px] font-black uppercase tracking-wider px-2 sm:px-2.5 py-0.5 rounded-none mb-1 shadow-sm group-hover:bg-white group-hover:text-black transition-colors">
                     GITHUB
                   </div>
 

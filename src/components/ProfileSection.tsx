@@ -63,7 +63,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({ isOptimized = fa
     <section
       id="profile"
       data-brightness="bright"
-      className="bg-white text-black rounded-t-[2.5rem] md:rounded-t-[3.5rem] px-6 py-16 md:px-10 md:py-24 relative z-20 shadow-[0_-20px_50px_rgba(0,0,0,0.2)] mt-auto w-full overflow-hidden scroll-mt-20 md:scroll-mt-24"
+      className="bg-white text-black rounded-none px-6 py-16 md:px-10 md:py-24 relative z-20 shadow-[0_-20px_50px_rgba(0,0,0,0.2)] mt-auto w-full overflow-hidden scroll-mt-20 md:scroll-mt-24"
     >
       <div className="max-w-6xl mx-auto">
         {/* Section Header */}
@@ -74,7 +74,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({ isOptimized = fa
           transition={{ duration: 0.6 }}
           className="text-center mb-16"
         >
-          <div className="inline-flex items-center gap-2 bg-black text-[#CCFF00] font-black text-xs px-4 py-1.5 rounded-full uppercase tracking-wider mb-3 shadow-sm hover:scale-105 transition-transform cursor-default">
+          <div className="inline-flex items-center gap-2 bg-black text-[#CCFF00] font-black text-xs px-4 py-1.5 rounded-none uppercase tracking-wider mb-3 shadow-sm hover:scale-105 transition-transform cursor-default">
             <Code2 className="w-3.5 h-3.5 text-[#CCFF00]" aria-hidden="true" />
             <span>Developer Profile</span>
           </div>
@@ -92,7 +92,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({ isOptimized = fa
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.7 }}
-          className="bg-[#F8F9FA] rounded-[2rem] sm:rounded-[2.5rem] md:rounded-[3.2rem] p-5 sm:p-8 md:p-14 border-2 border-gray-200/90 shadow-[6px_6px_0px_#0038FF] sm:shadow-[10px_10px_0px_#0038FF] hover:border-black transition-all duration-300 relative"
+          className="bg-[#F8F9FA] rounded-none p-5 sm:p-8 md:p-14 border-2 border-gray-200/90 shadow-[6px_6px_0px_#0038FF] sm:shadow-[10px_10px_0px_#0038FF] hover:border-black transition-all duration-300 relative"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
 
@@ -127,7 +127,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({ isOptimized = fa
                   <span className="text-xs font-black uppercase tracking-wider text-neutral-700">
                     Core Technologies & Tooling
                   </span>
-                  <span className="text-[10px] font-black uppercase tracking-wider bg-black/5 text-neutral-700 px-2.5 py-0.5 rounded-full">
+                  <span className="text-[10px] font-black uppercase tracking-wider bg-black/5 text-neutral-700 px-2.5 py-0.5 rounded-none">
                     {CORE_TECHNOLOGIES.length} Technologies
                   </span>
                 </div>
@@ -139,7 +139,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({ isOptimized = fa
               <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-4 border-t border-gray-200/80">
                 <a
                   href="#playground"
-                  className="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 sm:py-2.5 rounded-full bg-[#0038FF] text-white font-black text-xs md:text-sm hover:bg-[#CCFF00] hover:text-black transition-colors shadow-sm"
+                  className="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 sm:py-2.5 rounded-none bg-[#0038FF] text-white font-black text-xs md:text-sm hover:bg-[#CCFF00] hover:text-black transition-colors shadow-sm"
                 >
                   <Terminal className="w-4 h-4" aria-hidden="true" />
                   <span>Try Live Terminal</span>
@@ -149,7 +149,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({ isOptimized = fa
                   href={portfolioConfig.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 sm:py-2.5 rounded-full border-2 border-black bg-white text-black font-bold text-xs md:text-sm hover:bg-black hover:text-white transition-colors"
+                  className="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 sm:py-2.5 rounded-none border-2 border-black bg-white text-black font-bold text-xs md:text-sm hover:bg-black hover:text-white transition-colors"
                 >
                   <GithubIcon className="w-4 h-4" />
                   <span>View GitHub Profile</span>

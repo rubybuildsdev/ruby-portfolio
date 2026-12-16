@@ -68,7 +68,7 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({ theme = 'classic' 
             transition={{ duration: 0.2 }}
             role="status"
             aria-live="polite"
-            className="fixed bottom-6 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-2xl bg-[#CCFF00] text-black font-black text-xs sm:text-sm border-2 border-black shadow-[4px_4px_0px_#000]"
+            className="fixed bottom-6 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-none bg-[#CCFF00] text-black font-black text-xs sm:text-sm border-2 border-black shadow-[4px_4px_0px_#000]"
           >
             <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Email copied! ({portfolioConfig.email})</span>
@@ -79,7 +79,7 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({ theme = 'classic' 
       <div className="max-w-5xl mx-auto relative z-10 flex flex-col items-center text-center">
 
         {/* Top Sticker Badge */}
-        <div className="inline-flex items-center gap-2 bg-[#CCFF00] text-black font-black text-[11px] sm:text-xs px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full uppercase tracking-wider mb-6 rotate-[-2deg] shadow-lg max-w-[calc(100vw-2rem)] text-center">
+        <div className="inline-flex items-center gap-2 bg-[#CCFF00] text-black font-black text-[11px] sm:text-xs px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-none uppercase tracking-wider mb-6 rotate-[-2deg] shadow-lg max-w-[calc(100vw-2rem)] text-center">
           <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span className="truncate sm:overflow-visible">Learning in public, open to feedback and small collaborations</span>
         </div>
@@ -98,14 +98,14 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({ theme = 'classic' 
             href={portfolioConfig.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="min-h-[44px] flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-white text-black font-black text-sm md:text-base hover:bg-[#CCFF00] transition-all shadow-xl hover:scale-105"
+            className="min-h-[44px] flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-none bg-white text-black font-black text-sm md:text-base hover:bg-[#CCFF00] transition-all shadow-xl hover:scale-105"
           >
             <Github className="w-5 h-5" />
             <span>GitHub Profile</span>
           </a>
           <a
             href={`mailto:${portfolioConfig.email}`}
-            className="min-h-[44px] flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-transparent border-2 border-white text-white font-black text-sm md:text-base hover:bg-white hover:text-[#0038FF] transition-all shadow-xl hover:scale-105"
+            className="min-h-[44px] flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-none bg-transparent border-2 border-white text-white font-black text-sm md:text-base hover:bg-white hover:text-[#0038FF] transition-all shadow-xl hover:scale-105"
           >
             <Mail className="w-5 h-5" aria-hidden="true" />
             <span>Send Email</span>
@@ -114,7 +114,7 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({ theme = 'classic' 
             type="button"
             onClick={handleCopyEmail}
             aria-label="Copy email address"
-            className="min-h-[44px] flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-black/35 border-2 border-white/30 text-white font-black text-sm md:text-base hover:bg-[#CCFF00] hover:text-black hover:border-[#CCFF00] transition-all shadow-xl hover:scale-105 cursor-pointer"
+            className="min-h-[44px] flex items-center justify-center gap-2 px-5 py-3.5 rounded-none bg-black/35 border-2 border-white/30 text-white font-black text-sm md:text-base hover:bg-[#CCFF00] hover:text-black hover:border-[#CCFF00] transition-all shadow-xl hover:scale-105 cursor-pointer"
           >
             {copied ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
             <span>{copied ? 'Copied!' : 'Copy Email'}</span>
@@ -138,7 +138,7 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({ theme = 'classic' 
               type="button"
               onClick={scrollToTop}
               aria-label="Scroll to top"
-              className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center gap-1 p-2 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors ml-2 cursor-pointer"
+              className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center gap-1 p-2 rounded-none bg-white/15 hover:bg-white/25 text-white transition-colors ml-2 cursor-pointer"
               title="Scroll to top"
             >
               <ArrowUp className="w-4 h-4" aria-hidden="true" />

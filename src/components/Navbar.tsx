@@ -134,7 +134,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const renderSettingsPanel = () => (
     <div
-      className={`animate-slide-down absolute top-full right-0 mt-2.5 w-64 backdrop-blur-2xl border rounded-2xl p-3.5 shadow-2xl z-50 flex flex-col gap-2 ${
+      className={`animate-slide-down absolute top-full right-0 mt-2.5 w-64 backdrop-blur-2xl border rounded-none p-3.5 shadow-2xl z-50 flex flex-col gap-2 ${
         isBright
           ? 'glass-fallback-bright bg-white/90 border-neutral-900/15 text-neutral-900 shadow-[0_16px_40px_rgba(0,0,0,0.14)]'
           : theme === 'cyber'
@@ -157,7 +157,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           type="button"
           onClick={onToggleMute}
           aria-pressed={!isMuted}
-          className={`min-h-[44px] md:min-h-0 w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+          className={`min-h-[44px] md:min-h-0 w-full flex items-center justify-between px-2.5 py-2 rounded-none text-xs font-bold transition-colors cursor-pointer ${
             isBright ? 'hover:bg-neutral-900/5' : 'hover:bg-white/10'
           }`}
         >
@@ -170,7 +170,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span>Sound FX</span>
           </span>
           <span
-            className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${
+            className={`px-2 py-0.5 rounded-none text-[10px] font-black uppercase ${
               !isMuted
                 ? 'bg-[#CCFF00] text-black'
                 : isBright
@@ -188,7 +188,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           type="button"
           onClick={onToggleOptimize}
           aria-pressed={isOptimized}
-          className={`min-h-[44px] md:min-h-0 w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+          className={`min-h-[44px] md:min-h-0 w-full flex items-center justify-between px-2.5 py-2 rounded-none text-xs font-bold transition-colors cursor-pointer ${
             isBright ? 'hover:bg-neutral-900/5' : 'hover:bg-white/10'
           }`}
         >
@@ -197,7 +197,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span>Lite Mode</span>
           </span>
           <span
-            className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${
+            className={`px-2 py-0.5 rounded-none text-[10px] font-black uppercase ${
               isOptimized
                 ? 'bg-[#CCFF00] text-black'
                 : isBright
@@ -214,7 +214,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <button
           type="button"
           onClick={onToggleTheme}
-          className={`min-h-[44px] md:min-h-0 w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+          className={`min-h-[44px] md:min-h-0 w-full flex items-center justify-between px-2.5 py-2 rounded-none text-xs font-bold transition-colors cursor-pointer ${
             isBright ? 'hover:bg-neutral-900/5' : 'hover:bg-white/10'
           }`}
         >
@@ -223,7 +223,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span>Theme</span>
           </span>
           <span
-            className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${
+            className={`px-2 py-0.5 rounded-none text-[10px] font-black uppercase ${
               theme === 'cyber'
                 ? 'bg-[#CCFF00] text-black'
                 : isBright
@@ -246,7 +246,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       <nav aria-label="Primary" className="relative z-30 w-full">
         {/* Main Floating Navbar Pill */}
         <div
-          className={`flex items-center justify-between px-3.5 sm:px-5 py-2.5 sm:py-3 md:px-7 md:py-3.5 w-full backdrop-blur-xl rounded-full md:rounded-[2.4rem] transition-all duration-300 ${
+          className={`flex items-center justify-between px-3.5 sm:px-5 py-2.5 sm:py-3 md:px-7 md:py-3.5 w-full backdrop-blur-xl rounded-none transition-all duration-300 ${
             isBright
               ? 'glass-fallback-bright bg-white/70 border border-neutral-900/10 shadow-[0_8px_32px_rgba(0,0,0,0.08)]'
               : theme === 'cyber'
@@ -261,7 +261,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Brand Logo */}
           <a href="#" className="flex items-center gap-1.5 group">
             <div
-              className={`font-black tracking-tight text-xs md:text-sm px-3.5 py-1.5 rounded-2xl rounded-bl-sm relative shadow-md transition-all duration-300 group-hover:scale-105 ${
+              className={`font-black tracking-tight text-xs md:text-sm px-3.5 py-1.5 rounded-none relative shadow-md transition-all duration-300 group-hover:scale-105 ${
                 isBright ? 'bg-neutral-900 text-white' : 'bg-white text-black'
               }`}
             >
@@ -274,7 +274,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               />
             </div>
             <div
-              className={`bg-[#CCFF00] text-black font-black text-xs md:text-sm px-3.5 py-1.5 rounded-full border-[1.5px] shadow-md transition-all duration-300 group-hover:rotate-3 ${
+              className={`bg-[#CCFF00] text-black font-black text-xs md:text-sm px-3.5 py-1.5 rounded-none border-[1.5px] shadow-md transition-all duration-300 group-hover:rotate-3 ${
                 isBright ? 'border-neutral-900' : 'border-white'
               }`}
             >
@@ -290,7 +290,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <a
                   key={item.label}
                   href={item.href}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wide transition-all duration-200 select-none ${
+                  className={`px-3.5 py-1.5 rounded-none text-xs font-bold tracking-wide transition-all duration-200 select-none ${
                     isBright
                       ? isActive
                         ? 'bg-neutral-900 text-white shadow-sm scale-105'
@@ -314,7 +314,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               aria-expanded={settingsOpen}
               aria-label="Open quick settings"
               title="Quick settings"
-              className={`p-2 rounded-full border transition-all duration-200 cursor-pointer ${
+              className={`p-2 rounded-none border transition-all duration-200 cursor-pointer ${
                 settingsOpen
                   ? 'bg-[#CCFF00] text-black border-[#CCFF00] rotate-45'
                   : isBright
@@ -329,7 +329,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               href={portfolioConfig.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={`flex items-center gap-2 px-5 py-2 rounded-full border text-xs md:text-sm font-semibold transition-all duration-200 shadow-sm ${
+              className={`flex items-center gap-2 px-5 py-2 rounded-none border text-xs md:text-sm font-semibold transition-all duration-200 shadow-sm ${
                 isBright
                   ? 'border-neutral-900 bg-neutral-900 text-white hover:bg-white hover:text-neutral-900 hover:border-neutral-900'
                   : 'border-white bg-transparent text-white hover:bg-white hover:text-[#0038FF]'
@@ -353,7 +353,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               }}
               aria-expanded={settingsOpen}
               aria-label="Open quick settings"
-              className={`min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-xl border backdrop-blur-md transition-all ${
+              className={`min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-none border backdrop-blur-md transition-all ${
                 settingsOpen
                   ? 'bg-[#CCFF00] text-black border-[#CCFF00]'
                   : isBright
@@ -372,7 +372,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               }}
               aria-expanded={mobileMenuOpen}
               aria-label="Toggle menu"
-              className={`min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-xl border backdrop-blur-md transition-all ${
+              className={`min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-none border backdrop-blur-md transition-all ${
                 isBright
                   ? 'border-neutral-900/20 text-neutral-900 bg-neutral-900/5 hover:bg-neutral-900/10'
                   : 'border-white/35 text-white bg-white/15 hover:bg-white/25'
@@ -388,7 +388,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Mobile Dropdown Menu */}
         {mobileMenuOpen && (
           <div
-            className={`animate-slide-down absolute top-full left-0 right-0 mt-2 backdrop-blur-2xl border rounded-2xl p-4 sm:p-5 shadow-2xl flex flex-col gap-2 z-50 md:hidden ${
+            className={`animate-slide-down absolute top-full left-0 right-0 mt-2 backdrop-blur-2xl border rounded-none p-4 sm:p-5 shadow-2xl flex flex-col gap-2 z-50 md:hidden ${
               isBright
                 ? 'glass-fallback-bright bg-white/85 border-neutral-900/15 text-neutral-900 shadow-[0_16px_40px_rgba(0,0,0,0.12)]'
                 : theme === 'cyber'
@@ -407,7 +407,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   key={item.label}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`min-h-[44px] font-bold text-sm py-2 px-3 rounded-xl transition-all flex items-center justify-between ${
+                  className={`min-h-[44px] font-bold text-sm py-2 px-3 rounded-none transition-all flex items-center justify-between ${
                     isBright
                       ? isActive
                         ? 'bg-neutral-900 text-white shadow-sm'
@@ -419,7 +419,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 >
                   <span>{item.label}</span>
                   {isActive && (
-                    <span className="text-[10px] font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">
+                    <span className="text-[10px] font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-none">
                       Current
                     </span>
                   )}
@@ -430,7 +430,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               href={portfolioConfig.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[44px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#CCFF00] text-black font-black text-sm hover:bg-black hover:text-white transition-colors mt-2"
+              className="min-h-[44px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-none bg-[#CCFF00] text-black font-black text-sm hover:bg-black hover:text-white transition-colors mt-2"
             >
               <Github className="w-4 h-4" />
               <span>GitHub Profile</span>

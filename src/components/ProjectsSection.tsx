@@ -14,20 +14,20 @@ interface ProjectsSectionProps {
 // Shared chips so the card and the Quick View modal always render the exact
 // same look for the same piece of information — no drift between the two.
 const CategoryBadge: React.FC<{ category: string }> = ({ category }) => (
-  <span className="text-[9px] font-black uppercase tracking-wider bg-[#00145C] text-[#CCFF00] px-2.5 py-1 rounded-[4px] border-2 border-[#00145C] shadow-[3px_3px_0_rgba(0,20,92,0.45)]">
+  <span className="text-[9px] font-black uppercase tracking-wider bg-[#00145C] text-[#CCFF00] px-2.5 py-1 rounded-none border-2 border-[#00145C] shadow-[3px_3px_0_rgba(0,20,92,0.45)]">
     {category}
   </span>
 );
 
 const DeployedBadge: React.FC = () => (
-  <span className="text-[9px] font-black uppercase tracking-wider bg-emerald-400 text-[#00145C] px-2 py-0.5 rounded-[4px] border-2 border-[#00145C] shadow-[3px_3px_0_#00145C] flex items-center gap-1 group-hover:scale-105 transition-transform">
+  <span className="text-[9px] font-black uppercase tracking-wider bg-emerald-400 text-[#00145C] px-2 py-0.5 rounded-none border-2 border-[#00145C] shadow-[3px_3px_0_#00145C] flex items-center gap-1 group-hover:scale-105 transition-transform">
     <span className="w-1.5 h-1.5 rounded-full bg-[#00145C] animate-pulse" />
     <span>DEPLOYED</span>
   </span>
 );
 
 const TagChip: React.FC<{ tag: string }> = ({ tag }) => (
-  <span className="bg-[#00145C]/60 text-white/95 text-[10px] font-bold px-2 py-0.5 rounded-[4px] border border-white/30 hover:border-[#CCFF00] hover:text-[#CCFF00] transition-colors">
+  <span className="bg-[#00145C]/60 text-white/95 text-[10px] font-bold px-2 py-0.5 rounded-none border border-white/30 hover:border-[#CCFF00] hover:text-[#CCFF00] transition-colors">
     {tag}
   </span>
 );
@@ -146,7 +146,7 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
             {label}
           </span>
           <span
-            className={`text-[11px] font-black px-2 py-0.5 rounded-[4px] border-2 border-[#00145C] tabular-nums ${
+            className={`text-[11px] font-black px-2 py-0.5 rounded-none border-2 border-[#00145C] tabular-nums ${
               isActive ? 'bg-[#00145C] text-[#CCFF00]' : 'bg-white text-[#00145C]'
             }`}
           >
@@ -195,7 +195,7 @@ const FanCardContent: React.FC<{ project: Project }> = ({ project }) => (
       {isDeployed(project) ? (
         <DeployedBadge />
       ) : project.badge ? (
-        <span className="text-[9px] font-extrabold uppercase bg-[#CCFF00] text-[#00145C] px-2 py-0.5 rounded-[4px] border-2 border-[#00145C] shadow-[3px_3px_0_#00145C]">
+        <span className="text-[9px] font-extrabold uppercase bg-[#CCFF00] text-[#00145C] px-2 py-0.5 rounded-none border-2 border-[#00145C] shadow-[3px_3px_0_#00145C]">
           {project.badge}
         </span>
       ) : null}
@@ -423,7 +423,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             href={portfolioConfig.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="min-h-[44px] inline-flex items-center justify-center gap-2 sm:gap-2.5 px-4 sm:px-8 py-3 sm:py-4 rounded-[4px] border-2 border-[#00145C] bg-[#CCFF00] text-[#00145C] font-black text-xs sm:text-sm md:text-base hover:bg-white transition-all shadow-[6px_6px_0_#00145C] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[4px_4px_0_#00145C] max-w-full"
+            className="min-h-[44px] inline-flex items-center justify-center gap-2 sm:gap-2.5 px-4 sm:px-8 py-3 sm:py-4 rounded-none border-2 border-[#00145C] bg-[#CCFF00] text-[#00145C] font-black text-xs sm:text-sm md:text-base hover:bg-white transition-all shadow-[6px_6px_0_#00145C] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[4px_4px_0_#00145C] max-w-full"
           >
             <Github className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
             <span className="sm:hidden">Inspect Repositories (@{portfolioConfig.githubUsername})</span>
@@ -482,7 +482,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                 type="button"
                 onClick={closeModal}
                 aria-label="Close project details"
-                className="min-w-[44px] min-h-[44px] absolute top-6 right-7 z-30 flex items-center justify-center rounded-[4px] bg-[#00145C] border-2 border-[#00145C] shadow-[3px_3px_0_rgba(0,20,92,0.55)] hover:bg-[#CCFF00] hover:text-[#00145C] text-white transition-colors cursor-pointer"
+                className="min-w-[44px] min-h-[44px] absolute top-6 right-7 z-30 flex items-center justify-center rounded-none bg-[#00145C] border-2 border-[#00145C] shadow-[3px_3px_0_rgba(0,20,92,0.55)] hover:bg-[#CCFF00] hover:text-[#00145C] text-white transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
@@ -532,7 +532,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
               </p>
 
               {selectedProject.highlight && (
-                <div className="bg-[#00145C]/45 border-2 border-[#00145C] shadow-[4px_4px_0_rgba(0,20,92,0.55)] rounded-[4px] p-3.5 mb-5 text-sm font-semibold text-[#CCFF00] flex items-center gap-2.5">
+                <div className="bg-[#00145C]/45 border-2 border-[#00145C] shadow-[4px_4px_0_rgba(0,20,92,0.55)] rounded-none p-3.5 mb-5 text-sm font-semibold text-[#CCFF00] flex items-center gap-2.5">
                   <FolderGit2 className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
                   <span>Architecture Focus: {selectedProject.highlight}</span>
                 </div>
@@ -550,7 +550,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                     href={selectedProject.demoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-h-[44px] flex-1 flex items-center justify-center gap-2 py-3 px-5 rounded-[4px] border-2 border-[#00145C] shadow-[4px_4px_0_#00145C] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[3px_3px_0_#00145C] bg-[#CCFF00] text-[#00145C] font-black text-sm hover:bg-white transition-all"
+                    className="min-h-[44px] flex-1 flex items-center justify-center gap-2 py-3 px-5 rounded-none border-2 border-[#00145C] shadow-[4px_4px_0_#00145C] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[3px_3px_0_#00145C] bg-[#CCFF00] text-[#00145C] font-black text-sm hover:bg-white transition-all"
                   >
                     <ExternalLink className="w-4 h-4" aria-hidden="true" />
                     <span>Open Live Demo</span>
@@ -561,7 +561,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                     href={selectedProject.figmaUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-h-[44px] flex-1 flex items-center justify-center gap-2 py-3 px-5 rounded-[4px] border-2 border-[#00145C] shadow-[4px_4px_0_#00145C] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[3px_3px_0_#00145C] bg-white text-[#00145C] font-black text-sm hover:bg-[#CCFF00] transition-all"
+                    className="min-h-[44px] flex-1 flex items-center justify-center gap-2 py-3 px-5 rounded-none border-2 border-[#00145C] shadow-[4px_4px_0_#00145C] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[3px_3px_0_#00145C] bg-white text-[#00145C] font-black text-sm hover:bg-[#CCFF00] transition-all"
                   >
                     <ExternalLink className="w-4 h-4" />
                     <span>View in Figma</span>
@@ -572,7 +572,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                     href={selectedProject.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-h-[44px] flex-1 flex items-center justify-center gap-2 py-3 px-5 rounded-[4px] border-2 border-[#00145C] shadow-[4px_4px_0_#00145C] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[3px_3px_0_#00145C] bg-white text-[#00145C] font-black text-sm hover:bg-[#CCFF00] transition-all"
+                    className="min-h-[44px] flex-1 flex items-center justify-center gap-2 py-3 px-5 rounded-none border-2 border-[#00145C] shadow-[4px_4px_0_#00145C] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[3px_3px_0_#00145C] bg-white text-[#00145C] font-black text-sm hover:bg-[#CCFF00] transition-all"
                   >
                     <Github className="w-4 h-4" />
                     <span>View Source Code</span>

@@ -31,7 +31,7 @@ export class ErrorBoundary extends React.Component<
     if (this.state.hasError) {
       return (
         <div className="min-h-screen bg-[#08090E] text-white flex flex-col items-center justify-center px-6 text-center gap-4">
-          <div className="px-3 py-1 rounded-full bg-[#CCFF00] text-black text-xs font-black uppercase tracking-wider">
+          <div className="px-3 py-1 rounded-none bg-[#CCFF00] text-black text-xs font-black uppercase tracking-wider">
             Runtime Error
           </div>
           <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight">
@@ -45,14 +45,14 @@ export class ErrorBoundary extends React.Component<
             <button
               type="button"
               onClick={this.handleReset}
-              className="min-h-[44px] px-6 py-2.5 rounded-full bg-[#CCFF00] text-black font-black text-sm hover:bg-white transition-colors cursor-pointer"
+              className="min-h-[44px] px-6 py-2.5 rounded-none bg-[#CCFF00] text-black font-black text-sm hover:bg-white transition-colors cursor-pointer"
             >
               Try Again
             </button>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="min-h-[44px] px-6 py-2.5 rounded-full bg-white/10 border border-white/20 text-white font-black text-sm hover:bg-white/20 transition-colors cursor-pointer"
+              className="min-h-[44px] px-6 py-2.5 rounded-none bg-white/10 border border-white/20 text-white font-black text-sm hover:bg-white/20 transition-colors cursor-pointer"
             >
               Reload Page
             </button>

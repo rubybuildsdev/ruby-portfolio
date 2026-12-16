@@ -239,7 +239,7 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
                 <div className="text-white/80 text-xs mt-0.5">{pillar.subtitle}</div>
                 <div className="flex flex-wrap gap-1.5 mt-1.5">
                   {pillar.technologies.map((t) => (
-                    <span key={t} className="px-2 py-0.5 rounded bg-white/10 text-white/90 text-[11px] border border-white/10">
+                    <span key={t} className="px-2 py-0.5 rounded-none bg-white/10 text-white/90 text-[11px] border border-white/10">
                       {t}
                     </span>
                   ))}
@@ -257,11 +257,11 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
           <div className="space-y-2 py-1 text-xs md:text-sm font-mono">
             <div className="text-[#CCFF00] font-bold">FEATURED REPOSITORIES:</div>
             {portfolioConfig.projects.map((proj) => (
-              <div key={proj.id} className="bg-white/5 border border-white/10 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:border-[#CCFF00]/40 transition-colors">
+              <div key={proj.id} className="bg-white/5 border border-white/10 rounded-none p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:border-[#CCFF00]/40 transition-colors">
                 <div>
                   <div className="font-bold text-white flex items-center gap-2">
                     <span>{proj.title}</span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#CCFF00] text-black font-extrabold uppercase">
+                    <span className="text-[10px] px-2 py-0.5 rounded-none bg-[#CCFF00] text-black font-extrabold uppercase">
                       {proj.category}
                     </span>
                   </div>
@@ -272,7 +272,7 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
                   href={proj.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-[#CCFF00] hover:text-black text-white text-xs font-bold transition-all shrink-0 self-start sm:self-center"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-none bg-white/10 hover:bg-[#CCFF00] hover:text-black text-white text-xs font-bold transition-all shrink-0 self-start sm:self-center"
                 >
                   <span>Code</span>
                   <ExternalLink className="w-3 h-3" />
@@ -350,7 +350,7 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
         id: `resp-${Date.now()}`,
         type: 'json',
         content: (
-          <div className="py-2 text-xs font-mono bg-black/60 p-3 rounded-xl border border-white/10 overflow-x-auto">
+          <div className="py-2 text-xs font-mono bg-black/60 p-3 rounded-none border border-white/10 overflow-x-auto">
             <div className="text-emerald-400 mb-1">HTTP/2 200 OK, content-type: application/json</div>
             <pre className="text-[#CCFF00]">
               {JSON.stringify(payload, null, 2)}
@@ -644,7 +644,7 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.6 }}
-          className={`glass-fallback-dark w-full rounded-2xl md:rounded-3xl border border-white/20 bg-black/45 backdrop-blur-2xl shadow-[0_25px_60px_rgba(0,0,0,0.5)] overflow-hidden flex flex-col ${isShaking ? 'animate-shake' : ''}`}
+          className={`glass-fallback-dark w-full rounded-none border border-white/20 bg-black/45 backdrop-blur-2xl shadow-[0_25px_60px_rgba(0,0,0,0.5)] overflow-hidden flex flex-col ${isShaking ? 'animate-shake' : ''}`}
           onClick={() => {
             interruptAutoDemo();
           }}
@@ -663,7 +663,7 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
 
             {/* Live Indicator & Quick Theme Toggle & Mute Toggle */}
             <div className="flex items-center gap-2 sm:gap-3">
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono text-[10px] md:text-xs font-bold">
+              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-none bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono text-[10px] md:text-xs font-bold">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                 <span>INTERACTIVE</span>
               </div>
@@ -676,7 +676,7 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
                 }}
                 aria-label={isMuted ? 'Unmute keyboard sounds' : 'Mute keyboard sounds'}
                 aria-pressed={isMuted}
-                className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/10 hover:bg-[#CCFF00] hover:text-black text-white font-mono text-[10px] md:text-xs font-semibold border border-white/20 transition-all cursor-pointer"
+                className="flex items-center gap-1 px-2.5 py-1 rounded-none bg-white/10 hover:bg-[#CCFF00] hover:text-black text-white font-mono text-[10px] md:text-xs font-semibold border border-white/20 transition-all cursor-pointer"
                 title={isMuted ? 'Unmute keyboard sounds' : 'Mute keyboard sounds'}
               >
                 {isMuted ? <VolumeOff className="w-3 h-3" /> : <Volume2 className="w-3 h-3" />}
@@ -690,7 +690,7 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
                   handleCommandExecution('theme --toggle');
                 }}
                 aria-label="Toggle global theme"
-                className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/10 hover:bg-[#CCFF00] hover:text-black text-white font-mono text-[10px] md:text-xs font-semibold border border-white/20 transition-all cursor-pointer"
+                className="flex items-center gap-1 px-2.5 py-1 rounded-none bg-white/10 hover:bg-[#CCFF00] hover:text-black text-white font-mono text-[10px] md:text-xs font-semibold border border-white/20 transition-all cursor-pointer"
                 title="Toggle global theme"
               >
                 <Palette className="w-3 h-3" />
@@ -708,7 +708,7 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
                 type="button"
                 onClick={() => handleCommandExecution(chip.cmd)}
                 disabled={isRunningTest}
-                className="min-h-[44px] sm:min-h-0 px-3 sm:px-2.5 py-1 rounded-md bg-white/10 hover:bg-[#CCFF00] hover:text-black text-white font-mono text-xs font-semibold transition-all border border-white/10 hover:border-transparent shrink-0 cursor-pointer active:scale-95"
+                className="min-h-[44px] sm:min-h-0 px-3 sm:px-2.5 py-1 rounded-none bg-white/10 hover:bg-[#CCFF00] hover:text-black text-white font-mono text-xs font-semibold transition-all border border-white/10 hover:border-transparent shrink-0 cursor-pointer active:scale-95"
               >
                 {chip.label}
               </button>
@@ -788,7 +788,7 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
             <button
               type="submit"
               disabled={isRunningTest || !inputVal.trim()}
-              className="px-3 py-1.5 rounded-lg bg-[#CCFF00] text-black font-bold text-xs flex items-center gap-1 hover:brightness-110 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
+              className="px-3 py-1.5 rounded-none bg-[#CCFF00] text-black font-bold text-xs flex items-center gap-1 hover:brightness-110 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
             >
               <span className="hidden sm:inline">Enter</span>
               <CornerDownLeft className="w-3 h-3 stroke-[2.5]" />

@@ -491,11 +491,9 @@ export function CardFan({
               >
                 <div
                   className="relative h-full w-full border-[3px] border-[#00145C] bg-[#00145C] p-[6px] shadow-[8px_8px_0_rgba(0,20,92,0.65)]"
-                  style={{ borderRadius: Math.round(cardW * 0.07) }}
                 >
                   <div
                     className="relative h-full w-full overflow-hidden bg-[#00145C]"
-                    style={{ borderRadius: Math.round(cardW * 0.05) }}
                   >
                     {it.content ??
                       (it.image ? (
@@ -524,7 +522,7 @@ export function CardFan({
 
       {showDots && n > 1 && (
         <div
-          className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full px-2.5 py-2 backdrop-blur-md"
+          className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-none px-2.5 py-2 backdrop-blur-md"
           style={{ background: 'var(--glass)', boxShadow: '0 0 0 1px var(--glass-bd)' }}
         >
           {items.map((it, i) => (

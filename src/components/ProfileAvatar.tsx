@@ -135,7 +135,7 @@ export const ProfileAvatar: React.FC<ProfileAvatarProps> = ({ isOptimized = fals
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 8, scale: 0.9 }}
                 transition={{ duration: 0.2 }}
-                className="absolute -top-3 right-2 sm:right-4 z-20 bg-white border-2 border-black rounded-2xl rounded-br-sm px-3.5 py-2 shadow-[3px_3px_0px_#0038FF] pointer-events-none"
+                className="absolute -top-3 right-2 sm:right-4 z-20 bg-white border-2 border-black rounded-none px-3.5 py-2 shadow-[3px_3px_0px_#0038FF] pointer-events-none"
               >
                 <span className="text-xs font-black text-black whitespace-nowrap">{greeting}</span>
               </motion.div>
@@ -163,17 +163,17 @@ export const ProfileAvatar: React.FC<ProfileAvatarProps> = ({ isOptimized = fals
             {/* Layer 1: Electric Blue Offset Shadow (2D Parallax) */}
             <motion.div
               style={{ x: shadowBlueX, y: shadowBlueY }}
-              className="absolute inset-0 bg-[#0038FF] rounded-[2rem] sm:rounded-[2.5rem] translate-x-2 translate-y-2 sm:translate-x-3 sm:translate-y-3 pointer-events-none"
+              className="absolute inset-0 bg-[#0038FF] rounded-none translate-x-2 translate-y-2 sm:translate-x-3 sm:translate-y-3 pointer-events-none"
             />
 
             {/* Layer 2: Neon Volt Offset Shadow (2D Parallax) */}
             <motion.div
               style={{ x: shadowNeonX, y: shadowNeonY }}
-              className="absolute inset-0 bg-[#CCFF00] rounded-[2rem] sm:rounded-[2.5rem] -translate-x-1.5 -translate-y-1.5 sm:-translate-x-2 sm:-translate-y-2 pointer-events-none"
+              className="absolute inset-0 bg-[#CCFF00] rounded-none -translate-x-1.5 -translate-y-1.5 sm:-translate-x-2 sm:-translate-y-2 pointer-events-none"
             />
 
             {/* Layer 3: Main Flat Avatar Box Frame */}
-            <div className="relative w-full h-full rounded-[1.8rem] sm:rounded-[2.3rem] border-3 border-black bg-[#121624] overflow-hidden shadow-2xl z-10 flex items-center justify-center">
+            <div className="relative w-full h-full rounded-none border-3 border-black bg-[#121624] overflow-hidden shadow-2xl z-10 flex items-center justify-center">
               <img
                 src="/images/profile/avatar-optimized.webp"
                 alt="Ruby Profile Avatar"
