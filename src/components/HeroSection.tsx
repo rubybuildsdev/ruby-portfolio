@@ -301,22 +301,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const reduceMotion = useReducedMotion();
   const tiltDisabled = isOptimized || !!reduceMotion;
 
-  // Avatar head/body tilt following the cursor: tiny rotate + translate
+  // Avatar head/body tilt following the cursor: tiny translate only (rotate resampling blurred the avatar)
   // around a bottom pivot, spring-smoothed so it reads as leaning, not
   // warping. Eyes are never warped. Motion values update outside React
   // state, so pointer movement never re-renders the hero (which would
   // restart the badge Typewriter). Disabled on touch / reduced motion /
   // Lite Mode.
   const tiltX = useMotionValue(0);
-  const tiltRotate = useMotionValue(0);
   const smoothX = useSpring(tiltX, { stiffness: 60, damping: 18, mass: 0.6 });
-  const smoothRotate = useSpring(tiltRotate, { stiffness: 60, damping: 18, mass: 0.6 });
   const sectionRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (tiltDisabled) {
       tiltX.set(0);
-      tiltRotate.set(0);
       return;
     }
     const section = sectionRef.current;
@@ -328,12 +325,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       if (rect.width === 0) return;
       const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1; // -1..1
       const clamped = Math.max(-1, Math.min(1, nx));
-      tiltX.set(clamped * 10);
-      tiltRotate.set(clamped * 2.2);
+      tiltX.set(clamped * 6);
     };
     const onPointerLeave = () => {
       tiltX.set(0);
-      tiltRotate.set(0);
     };
 
     section.addEventListener('pointermove', onPointerMove, { passive: true });
@@ -342,7 +337,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       section.removeEventListener('pointermove', onPointerMove);
       section.removeEventListener('pointerleave', onPointerLeave);
     };
-  }, [tiltDisabled, tiltX, tiltRotate]);
+  }, [tiltDisabled, tiltX]);
 
   const totalProjects = portfolioConfig.projects.length;
   const deployedProjects = portfolioConfig.projects.filter(
@@ -393,39 +388,41 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           RUBY
         </h1>
 
+        {/* Typing badge overlapping the avatar */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.25 }}
+          className="relative z-40 order-first mb-2 lg:mb-0 flex max-w-[calc(100vw-2rem)] items-center gap-2 border-2 border-white bg-[#00145C] px-4 py-2.5 shadow-[6px_6px_0_#CCFF00] sm:px-5 sm:py-3 lg:absolute lg:top-6 lg:inset-x-0 lg:mx-auto lg:w-fit lg:mt-0"
+        >
+          <span aria-hidden="true" className="font-mono text-sm font-black text-[#CCFF00]">
+            &gt;
+          </span>
+          <HeroBadgeText phrases={HERO_BADGE_PHRASES} disabled={isOptimized} />
+        </motion.div>
+
+
         {/* Avatar cutout, grounded at the hero base, leaning to cursor */}
         <motion.div
           className="relative z-10 -mt-[16vw] w-[min(78vw,360px)] sm:-mt-24 lg:absolute lg:bottom-0 lg:left-[calc(50%-min(19vw,270px))] lg:mt-0 lg:w-[min(38vw,540px)]"
           style={
             tiltDisabled
               ? { transformOrigin: '50% 100%' }
-              : { x: smoothX, rotate: smoothRotate, transformOrigin: '50% 100%' }
+              : { x: smoothX, transformOrigin: '50% 100%', willChange: 'transform' }
           }
         >
           <img
-            src="/images/profile/avatar-cutout.svg"
+            src="/images/profile/avatar-hero.webp"
+            onError={(e) => { e.currentTarget.src = '/images/profile/avatar-cutout.svg'; }}
             alt="Ruby"
-            width={1080}
-            height={1419}
+            width={1470}
+            height={1933}
             className="block h-auto w-full"
             loading="eager"
             decoding="async"
             fetchPriority="high"
             draggable={false}
           />
-        </motion.div>
-
-        {/* Typing badge overlapping the avatar */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.25 }}
-          className="relative z-40 -mt-10 flex max-w-[calc(100vw-2rem)] items-center gap-2 border-2 border-white bg-[#00145C] px-4 py-2.5 shadow-[6px_6px_0_#CCFF00] sm:px-5 sm:py-3 lg:absolute lg:bottom-12 lg:inset-x-0 lg:mx-auto lg:w-fit lg:mt-0"
-        >
-          <span aria-hidden="true" className="font-mono text-sm font-black text-[#CCFF00]">
-            &gt;
-          </span>
-          <HeroBadgeText phrases={HERO_BADGE_PHRASES} disabled={isOptimized} />
         </motion.div>
 
         {/* Bio — bottom-left on desktop, below badge on mobile */}
