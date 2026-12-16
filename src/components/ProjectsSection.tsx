@@ -13,20 +13,20 @@ interface ProjectsSectionProps {
 // Shared chips so the card and the Quick View modal always render the exact
 // same look for the same piece of information — no drift between the two.
 const CategoryBadge: React.FC<{ category: string }> = ({ category }) => (
-  <span className="text-[9px] font-black uppercase tracking-wider bg-black text-[#CCFF00] px-2.5 py-1 rounded-[4px] border-2 border-black shadow-[3px_3px_0_rgba(0,0,0,0.45)]">
+  <span className="text-[9px] font-black uppercase tracking-wider bg-[#00145C] text-[#CCFF00] px-2.5 py-1 rounded-[4px] border-2 border-[#00145C] shadow-[3px_3px_0_rgba(0,20,92,0.45)]">
     {category}
   </span>
 );
 
 const DeployedBadge: React.FC = () => (
-  <span className="text-[9px] font-black uppercase tracking-wider bg-emerald-400 text-black px-2 py-0.5 rounded-[4px] border-2 border-black shadow-[3px_3px_0_#000] flex items-center gap-1 group-hover:scale-105 transition-transform">
-    <span className="w-1.5 h-1.5 rounded-full bg-black animate-pulse" />
+  <span className="text-[9px] font-black uppercase tracking-wider bg-emerald-400 text-[#00145C] px-2 py-0.5 rounded-[4px] border-2 border-[#00145C] shadow-[3px_3px_0_#00145C] flex items-center gap-1 group-hover:scale-105 transition-transform">
+    <span className="w-1.5 h-1.5 rounded-full bg-[#00145C] animate-pulse" />
     <span>DEPLOYED</span>
   </span>
 );
 
 const TagChip: React.FC<{ tag: string }> = ({ tag }) => (
-  <span className="bg-black/60 text-white/95 text-[10px] font-bold px-2 py-0.5 rounded-[4px] border border-white/30 hover:border-[#CCFF00] hover:text-[#CCFF00] transition-colors">
+  <span className="bg-[#00145C]/60 text-white/95 text-[10px] font-bold px-2 py-0.5 rounded-[4px] border border-white/30 hover:border-[#CCFF00] hover:text-[#CCFF00] transition-colors">
     {tag}
   </span>
 );
@@ -37,8 +37,8 @@ const isDeployed = (project: Project) =>
 // --- Notched neo-brutalist shell -------------------------------------------
 // A clip-path on a single element would clip its own border and box-shadow,
 // so the shell is three stacked clipped layers: a solid offset shadow, a
-// black border layer, and the fill inset by the border width with a
-// slightly smaller notch so the diagonal cut keeps an even black edge.
+// dark-navy border layer, and the fill inset by the border width with a
+// slightly smaller notch so the diagonal cut keeps an even dark-navy edge.
 // Top-right and bottom-left corners are cut; content padding keeps badges,
 // tags, and buttons clear of both diagonals.
 const notchClip = (size: number) =>
@@ -57,7 +57,7 @@ const NotchedLayers: React.FC<{
     />
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 bg-black"
+      className="pointer-events-none absolute inset-0 bg-[#00145C]"
       style={{ clipPath: notchClip(size) }}
     />
     <span
@@ -127,7 +127,7 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
       <NotchedLayers
         size={18}
         shadowClassName={`${
-          isActive ? 'bg-black' : 'bg-[#CCFF00]'
+          isActive ? 'bg-[#00145C]' : 'bg-[#CCFF00]'
         } translate-x-[5px] translate-y-[5px] group-hover/cat:translate-x-[3px] group-hover/cat:translate-y-[3px] transition-transform duration-300 motion-reduce:transition-none`}
         fillClassName={`transition-colors duration-300 ${
           isActive
@@ -137,7 +137,7 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
       />
       <span
         className={`relative z-10 block p-3.5 ${
-          isActive ? 'text-black' : 'text-white'
+          isActive ? 'text-[#00145C]' : 'text-white'
         }`}
       >
         <span className="flex items-baseline justify-between gap-2">
@@ -145,8 +145,8 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
             {label}
           </span>
           <span
-            className={`text-[11px] font-black px-2 py-0.5 rounded-[4px] border-2 border-black tabular-nums ${
-              isActive ? 'bg-black text-[#CCFF00]' : 'bg-white text-black'
+            className={`text-[11px] font-black px-2 py-0.5 rounded-[4px] border-2 border-[#00145C] tabular-nums ${
+              isActive ? 'bg-[#00145C] text-[#CCFF00]' : 'bg-white text-[#00145C]'
             }`}
           >
             <AnimatedCount value={count} active={hovered} reduceMotion={reduceMotion} />
@@ -163,7 +163,7 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
                 loading="lazy"
                 decoding="async"
                 style={{ transitionDelay: reduceMotion ? '0ms' : `${index * 80}ms` }}
-                className="h-9 min-w-0 flex-1 object-cover object-top border-2 border-black origin-bottom transition-transform duration-300 motion-reduce:transition-none group-hover/cat:-translate-y-1 group-hover/cat:scale-110"
+                className="h-9 min-w-0 flex-1 object-cover object-top border-2 border-[#00145C] origin-bottom transition-transform duration-300 motion-reduce:transition-none group-hover/cat:-translate-y-1 group-hover/cat:scale-110"
               />
             ))}
           </span>
@@ -233,7 +233,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
           href={project.demoUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="min-h-[40px] flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-[4px] border-2 border-black bg-[#CCFF00] text-black font-black text-xs hover:bg-white transition-all shadow-[3px_3px_0_#000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0_#000]"
+          className="min-h-[40px] flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-[4px] border-2 border-[#00145C] bg-[#CCFF00] text-[#00145C] font-black text-xs hover:bg-white transition-all shadow-[3px_3px_0_#00145C] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0_#00145C]"
         >
           <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Live Demo</span>
@@ -242,7 +242,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
           href={project.githubUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="min-h-[40px] flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-[4px] border-2 border-black bg-black/80 backdrop-blur-sm text-white font-black text-xs hover:bg-white hover:text-black transition-all shadow-[3px_3px_0_#000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0_#000]"
+          className="min-h-[40px] flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-[4px] border-2 border-[#00145C] bg-[#00145C]/80 backdrop-blur-sm text-white font-black text-xs hover:bg-white hover:text-[#00145C] transition-all shadow-[3px_3px_0_#00145C] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0_#00145C]"
         >
           <Github className="w-3.5 h-3.5" />
           <span>Code</span>
@@ -253,7 +253,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
         href={project.figmaUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="min-h-[40px] flex-1 flex items-center justify-center gap-2 py-2 px-4 rounded-[4px] border-2 border-black bg-white text-black font-black text-xs hover:bg-[#CCFF00] transition-all shadow-[3px_3px_0_#000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0_#000]"
+        className="min-h-[40px] flex-1 flex items-center justify-center gap-2 py-2 px-4 rounded-[4px] border-2 border-[#00145C] bg-white text-[#00145C] font-black text-xs hover:bg-[#CCFF00] transition-all shadow-[3px_3px_0_#00145C] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0_#00145C]"
       >
         <ExternalLink className="w-3.5 h-3.5" />
         <span>View in Figma</span>
@@ -263,7 +263,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
         href={project.githubUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="min-h-[40px] flex-1 flex items-center justify-center gap-2 py-2 px-4 rounded-[4px] border-2 border-black bg-white text-black font-black text-xs hover:bg-[#CCFF00] transition-all shadow-[3px_3px_0_#000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0_#000]"
+        className="min-h-[40px] flex-1 flex items-center justify-center gap-2 py-2 px-4 rounded-[4px] border-2 border-[#00145C] bg-white text-[#00145C] font-black text-xs hover:bg-[#CCFF00] transition-all shadow-[3px_3px_0_#00145C] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0_#00145C]"
       >
         <Github className="w-3.5 h-3.5" />
         <span>Source Code</span>
@@ -302,7 +302,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
         >
           <NotchedLayers
             size={26}
-            shadowClassName="bg-black translate-x-2 translate-y-2 group-hover:translate-x-1 group-hover:translate-y-1 transition-transform duration-300 motion-reduce:transition-none"
+            shadowClassName="bg-[#00145C] translate-x-2 translate-y-2 group-hover:translate-x-1 group-hover:translate-y-1 transition-transform duration-300 motion-reduce:transition-none"
             fillClassName="glass-fallback-card bg-white/10 backdrop-blur-md transition-colors duration-300 group-hover:bg-white/15"
           />
           <div className="relative z-10 h-full p-4 flex flex-col">
@@ -311,16 +311,16 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
           {isDeployed(project) ? (
             <DeployedBadge />
           ) : project.badge ? (
-            <span className="text-[9px] font-extrabold uppercase bg-[#CCFF00] text-black px-2 py-0.5 rounded-[4px] border-2 border-black shadow-[3px_3px_0_#000] group-hover:scale-105 transition-transform">
+            <span className="text-[9px] font-extrabold uppercase bg-[#CCFF00] text-[#00145C] px-2 py-0.5 rounded-[4px] border-2 border-[#00145C] shadow-[3px_3px_0_#00145C] group-hover:scale-105 transition-transform">
               {project.badge}
             </span>
           ) : null}
         </div>
 
         {mediaContent && (
-          <div className="w-full aspect-[16/9] overflow-hidden mb-3.5 border-2 border-black bg-black/50 relative shadow-[4px_4px_0_rgba(0,0,0,0.55)]">
+          <div className="w-full aspect-[16/9] overflow-hidden mb-3.5 border-2 border-[#00145C] bg-[#00145C]/50 relative shadow-[4px_4px_0_rgba(0,20,92,0.55)]">
             {mediaContent}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none"></div>
+            <div className="absolute inset-0 bg-gradient-to-t from-[#00145C]/60 via-transparent to-transparent pointer-events-none"></div>
             <div className="absolute inset-x-2 bottom-2 z-20 flex items-center gap-2 translate-y-[130%] opacity-0 pointer-events-none transition-all duration-300 ease-out motion-reduce:transition-none group-hover:translate-y-0 group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100 group-focus-within:pointer-events-auto [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto">
               {actionButtons}
             </div>
@@ -356,7 +356,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
           </div>
 
           {!mediaContent && (
-            <div className="relative z-20 flex items-center gap-2 pt-3 border-t-2 border-black/40">
+            <div className="relative z-20 flex items-center gap-2 pt-3 border-t-2 border-[#00145C]/60">
               {actionButtons}
             </div>
           )}
@@ -511,7 +511,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.6 }}
-          className="flex flex-col md:flex-row md:items-end justify-between mb-10 border-b-2 border-black/40 pb-8 gap-4"
+          className="flex flex-col md:flex-row md:items-end justify-between mb-10 border-b-2 border-[#00145C]/60 pb-8 gap-4"
         >
           <div>
             <div className="inline-flex items-center gap-1.5 text-[#CCFF00] font-black text-xs uppercase tracking-wider mb-2">
@@ -587,7 +587,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             href={portfolioConfig.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="min-h-[44px] inline-flex items-center justify-center gap-2 sm:gap-2.5 px-4 sm:px-8 py-3 sm:py-4 rounded-[4px] border-2 border-black bg-[#CCFF00] text-black font-black text-xs sm:text-sm md:text-base hover:bg-white transition-all shadow-[6px_6px_0_#000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[4px_4px_0_#000] max-w-full"
+            className="min-h-[44px] inline-flex items-center justify-center gap-2 sm:gap-2.5 px-4 sm:px-8 py-3 sm:py-4 rounded-[4px] border-2 border-[#00145C] bg-[#CCFF00] text-[#00145C] font-black text-xs sm:text-sm md:text-base hover:bg-white transition-all shadow-[6px_6px_0_#00145C] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[4px_4px_0_#00145C] max-w-full"
           >
             <Github className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
             <span className="sm:hidden">Inspect Repositories (@{portfolioConfig.githubUsername})</span>
@@ -613,7 +613,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             onClick={closeModal}
             aria-hidden="true"
             className={`fixed inset-0 z-50 backdrop-blur-md ${
-              theme === 'cyber' ? 'bg-black/75' : 'bg-[#00145C]/70'
+              theme === 'cyber' ? 'bg-[#00145C]/75' : 'bg-[#00145C]/70'
             }`}
           />
         )}
@@ -648,7 +648,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             >
               <NotchedLayers
                 size={34}
-                shadowClassName="bg-black translate-x-3 translate-y-3"
+                shadowClassName="bg-[#00145C] translate-x-3 translate-y-3"
                 fillClassName={`backdrop-blur-xl ${
                   theme === 'cyber'
                     ? 'glass-fallback-dark bg-[#0B1020]/95'
@@ -661,7 +661,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                 type="button"
                 onClick={closeModal}
                 aria-label="Close project details"
-                className="min-w-[44px] min-h-[44px] absolute top-6 right-7 z-30 flex items-center justify-center rounded-[4px] bg-black border-2 border-black shadow-[3px_3px_0_rgba(0,0,0,0.55)] hover:bg-[#CCFF00] hover:text-black text-white transition-colors cursor-pointer"
+                className="min-w-[44px] min-h-[44px] absolute top-6 right-7 z-30 flex items-center justify-center rounded-[4px] bg-[#00145C] border-2 border-[#00145C] shadow-[3px_3px_0_rgba(0,20,92,0.55)] hover:bg-[#CCFF00] hover:text-[#00145C] text-white transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
@@ -674,7 +674,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
 
               {/* Media Preview — same aspect ratio as the card so the image doesn't jump-crop on open */}
               {(selectedProject.video || selectedProject.image) && (
-                <div className="w-full aspect-[16/10] overflow-hidden mb-6 border-2 border-black bg-black/60 shadow-[5px_5px_0_rgba(0,0,0,0.55)]">
+                <div className="w-full aspect-[16/10] overflow-hidden mb-6 border-2 border-[#00145C] bg-[#00145C]/60 shadow-[5px_5px_0_rgba(0,20,92,0.55)]">
                   {selectedProject.video && !skipVideo ? (
                     <video
                       src={selectedProject.video}
@@ -711,7 +711,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
               </p>
 
               {selectedProject.highlight && (
-                <div className="bg-black/45 border-2 border-black shadow-[4px_4px_0_rgba(0,0,0,0.55)] rounded-[4px] p-3.5 mb-5 text-sm font-semibold text-[#CCFF00] flex items-center gap-2.5">
+                <div className="bg-[#00145C]/45 border-2 border-[#00145C] shadow-[4px_4px_0_rgba(0,20,92,0.55)] rounded-[4px] p-3.5 mb-5 text-sm font-semibold text-[#CCFF00] flex items-center gap-2.5">
                   <FolderGit2 className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
                   <span>Architecture Focus: {selectedProject.highlight}</span>
                 </div>
@@ -723,13 +723,13 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                 ))}
               </div>
 
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-4 border-t-2 border-black/40">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-4 border-t-2 border-[#00145C]/60">
                 {selectedProject.demoUrl && selectedProject.demoUrl !== '#' && (
                   <a
                     href={selectedProject.demoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-h-[44px] flex-1 flex items-center justify-center gap-2 py-3 px-5 rounded-[4px] border-2 border-black shadow-[4px_4px_0_#000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[3px_3px_0_#000] bg-[#CCFF00] text-black font-black text-sm hover:bg-white transition-all"
+                    className="min-h-[44px] flex-1 flex items-center justify-center gap-2 py-3 px-5 rounded-[4px] border-2 border-[#00145C] shadow-[4px_4px_0_#00145C] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[3px_3px_0_#00145C] bg-[#CCFF00] text-[#00145C] font-black text-sm hover:bg-white transition-all"
                   >
                     <ExternalLink className="w-4 h-4" aria-hidden="true" />
                     <span>Open Live Demo</span>
@@ -740,7 +740,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                     href={selectedProject.figmaUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-h-[44px] flex-1 flex items-center justify-center gap-2 py-3 px-5 rounded-[4px] border-2 border-black shadow-[4px_4px_0_#000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[3px_3px_0_#000] bg-white text-black font-black text-sm hover:bg-[#CCFF00] transition-all"
+                    className="min-h-[44px] flex-1 flex items-center justify-center gap-2 py-3 px-5 rounded-[4px] border-2 border-[#00145C] shadow-[4px_4px_0_#00145C] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[3px_3px_0_#00145C] bg-white text-[#00145C] font-black text-sm hover:bg-[#CCFF00] transition-all"
                   >
                     <ExternalLink className="w-4 h-4" />
                     <span>View in Figma</span>
@@ -751,7 +751,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                     href={selectedProject.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-h-[44px] flex-1 flex items-center justify-center gap-2 py-3 px-5 rounded-[4px] border-2 border-black shadow-[4px_4px_0_#000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[3px_3px_0_#000] bg-white text-black font-black text-sm hover:bg-[#CCFF00] transition-all"
+                    className="min-h-[44px] flex-1 flex items-center justify-center gap-2 py-3 px-5 rounded-[4px] border-2 border-[#00145C] shadow-[4px_4px_0_#00145C] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[3px_3px_0_#00145C] bg-white text-[#00145C] font-black text-sm hover:bg-[#CCFF00] transition-all"
                   >
                     <Github className="w-4 h-4" />
                     <span>View Source Code</span>
