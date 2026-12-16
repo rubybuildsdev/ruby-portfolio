@@ -148,9 +148,9 @@ export function App() {
             onToggleOptimize={toggleOptimize}
           />
           <main id="main-content" className="flex-1 flex flex-col w-full relative z-10">
-            <HeroSection theme={theme} isOptimized={isOptimized} />
+            <HeroSection isOptimized={isOptimized} />
             <TechMarqueeDivider />
-            <ProjectsSection theme={theme} isOptimized={isOptimized} />
+            <ProjectsSection isOptimized={isOptimized} />
             <Suspense fallback={null}>
               <TerminalPlayground
                 theme={theme}

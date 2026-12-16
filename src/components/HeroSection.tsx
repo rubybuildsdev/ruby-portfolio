@@ -4,7 +4,6 @@ import { portfolioConfig } from '../data/portfolioData';
 import { Typewriter } from './Typewriter';
 
 interface HeroSectionProps {
-  theme?: 'classic' | 'cyber';
   isOptimized?: boolean;
 }
 
@@ -28,8 +27,7 @@ const HERO_BADGE_PHRASES = [
 // intercepted. Animation pauses off-viewport / on hidden tabs, stops once
 // settled, caps devicePixelRatio, ignores touch pointers, and renders a
 // single static frame under prefers-reduced-motion / Lite Mode.
-const KineticGrid: React.FC<{ theme?: 'classic' | 'cyber'; disabled?: boolean }> = ({
-  theme = 'classic',
+const KineticGrid: React.FC<{ disabled?: boolean }> = ({
   disabled = false,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -54,7 +52,7 @@ const KineticGrid: React.FC<{ theme?: 'classic' | 'cyber'; disabled?: boolean }>
     let pointerInside = false;
     const ripples: { x: number; y: number; start: number }[] = [];
 
-    const lineBase = theme === 'cyber' ? 'rgba(90,140,255,0.16)' : 'rgba(255,255,255,0.15)';
+    const lineBase = 'rgba(255,255,255,0.15)';
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
@@ -238,7 +236,7 @@ const KineticGrid: React.FC<{ theme?: 'classic' | 'cyber'; disabled?: boolean }>
       window.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [theme, staticOnly]);
+  }, [staticOnly]);
 
   return (
     <canvas
@@ -294,9 +292,10 @@ const HeroBadgeText: React.FC<{ phrases: string[]; disabled?: boolean }> = ({
 // RUBY behind a large transparent cutout grounded at the hero base,
 // CODE / LEARN / REPEAT top-left, bio bottom-left, stat cards right,
 // typing badge overlapping the avatar, tech marquee strip closing the
-// hero (rendered by App right after this section).
+// hero (rendered by App right after this section). The hero is always
+// electric blue — the cyber theme must not turn it black, so this
+// component deliberately takes no theme prop.
 export const HeroSection: React.FC<HeroSectionProps> = ({
-  theme = 'classic',
   isOptimized = false,
 }) => {
   const reduceMotion = useReducedMotion();
@@ -359,17 +358,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   return (
     <section
       ref={sectionRef}
-      className="relative z-10 w-full overflow-x-clip"
+      className="relative z-10 w-full overflow-x-clip bg-[#0038FF]"
       aria-label="Ruby — introduction"
     >
-      <KineticGrid theme={theme} disabled={isOptimized} />
-
-      {theme === 'cyber' && !isOptimized && (
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-          <div className="absolute -top-24 left-1/4 w-[460px] h-[460px] rounded-full bg-[#0038FF]/20 blur-[120px]" />
-          <div className="absolute bottom-0 right-1/5 w-[380px] h-[380px] rounded-full bg-[#CCFF00]/10 blur-[110px]" />
-        </div>
-      )}
+      <KineticGrid disabled={isOptimized} />
 
       <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col items-center px-4 pt-8 sm:px-6 lg:block lg:h-[min(880px,calc(100svh-64px))] lg:min-h-[680px] lg:px-10 lg:pt-0">
         {/* CODE / LEARN / REPEAT — top-left on desktop */}

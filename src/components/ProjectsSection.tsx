@@ -7,7 +7,6 @@ import { playModalOpenSound } from '../lib/soundFx';
 import { CardFan } from './ui/card-fan';
 
 interface ProjectsSectionProps {
-  theme?: 'classic' | 'cyber';
   isOptimized?: boolean;
 }
 
@@ -214,7 +213,6 @@ const FanCardContent: React.FC<{ project: Project }> = ({ project }) => (
 );
 
 export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
-  theme = 'classic',
   isOptimized = false,
 }) => {
   const reduceMotion = Boolean(useReducedMotionConfig()) || isOptimized;
@@ -317,11 +315,11 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
     filteredProjects[Math.min(fanIndex, filteredProjects.length - 1)];
 
   return (
+    // Featured Projects is always white with navy text — the cyber
+    // theme must not turn this section black, so it takes no theme prop.
     <section
       id="projects"
-      className={`pt-20 pb-8 md:pt-24 md:pb-10 px-6 md:px-10 relative z-20 w-full transition-colors duration-500 overflow-x-clip scroll-mt-20 md:scroll-mt-24 ${
-        theme === 'cyber' ? 'bg-[#08090E] text-white' : 'bg-white text-[#00145C]'
-      }`}
+      className="pt-20 pb-8 md:pt-24 md:pb-10 px-6 md:px-10 relative z-20 w-full overflow-x-clip scroll-mt-20 md:scroll-mt-24 bg-white text-[#00145C]"
     >
       {/* Background Grid Pattern */}
       <div
@@ -329,20 +327,10 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
         className="absolute inset-0 pointer-events-none"
         style={{
           backgroundImage:
-            theme === 'cyber'
-              ? 'linear-gradient(to right, #ffffff15 1px, transparent 1px), linear-gradient(to bottom, #ffffff15 1px, transparent 1px)'
-              : 'linear-gradient(to right, rgba(0,20,92,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,20,92,0.07) 1px, transparent 1px)',
+            'linear-gradient(to right, rgba(0,20,92,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,20,92,0.07) 1px, transparent 1px)',
           backgroundSize: '4rem 4rem',
         }}
       ></div>
-
-      {/* Ambient Cyber Theme Glow (Normal Mode only) */}
-      {theme === 'cyber' && !isOptimized && (
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-          <div className="absolute top-1/3 -left-24 w-[420px] h-[420px] rounded-full bg-[#0038FF]/18 blur-[120px]" />
-          <div className="absolute bottom-10 right-0 w-[340px] h-[340px] rounded-full bg-[#CCFF00]/10 blur-[110px]" />
-        </div>
-      )}
 
       <div className="max-w-6xl mx-auto relative z-10">
 
@@ -355,15 +343,15 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
           className="flex flex-col md:flex-row md:items-end justify-between mb-10 border-b-2 border-[#00145C] pb-8 gap-4"
         >
           <div>
-            <div className={`inline-flex items-center gap-1.5 font-black text-xs uppercase tracking-wider mb-2 px-2 py-1 border-2 border-[#00145C] shadow-[3px_3px_0_#00145C] ${theme === 'cyber' ? 'bg-[#00145C] text-[#CCFF00]' : 'bg-[#CCFF00] text-[#00145C]'}`}>
+            <div className="inline-flex items-center gap-1.5 font-black text-xs uppercase tracking-wider mb-2 px-2 py-1 border-2 border-[#00145C] shadow-[3px_3px_0_#00145C] bg-[#CCFF00] text-[#00145C]">
               <Sparkles className="w-4 h-4 animate-spin" style={{ animationDuration: '6s' }} aria-hidden="true" />
               <span>Projects & Explorations</span>
             </div>
-            <h2 className={`text-3xl md:text-5xl font-black uppercase tracking-tight ${theme === 'cyber' ? 'text-white' : 'text-[#00145C]'}`}>
+            <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tight text-[#00145C]">
               FEATURED PROJECTS
             </h2>
           </div>
-          <p className={`max-w-md text-sm md:text-base font-medium ${theme === 'cyber' ? 'text-white/85' : 'text-[#00145C]/75'}`}>
+          <p className="max-w-md text-sm md:text-base font-medium text-[#00145C]/75">
             Browse by category, drag the deck, then click the centre card for the details.
           </p>
         </motion.div>
@@ -419,8 +407,8 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
 
         {fanProject && (
           <div className="mt-2 text-center">
-            <p className={`mx-auto max-w-xl text-sm font-medium ${theme === 'cyber' ? 'text-white/85' : 'text-[#00145C]/75'}`}>
-              <span className={`font-black ${theme === 'cyber' ? 'text-white' : 'text-[#00145C]'}`}>{fanProject.title}</span>
+            <p className="mx-auto max-w-xl text-sm font-medium text-[#00145C]/75">
+              <span className="font-black text-[#00145C]">{fanProject.title}</span>
               {fanProject.tagline ? ` — ${fanProject.tagline}` : ''}
             </p>
           </div>
@@ -461,9 +449,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             transition={{ duration: 0.2 }}
             onClick={closeModal}
             aria-hidden="true"
-            className={`fixed inset-0 z-50 backdrop-blur-md ${
-              theme === 'cyber' ? 'bg-[#00145C]/75' : 'bg-[#00145C]/70'
-            }`}
+            className="fixed inset-0 z-50 backdrop-blur-md bg-[#00145C]/70"
           />
         )}
         {selectedProject && (
@@ -486,11 +472,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
               <NotchedLayers
                 size={34}
                 shadowClassName="bg-[#00145C] translate-x-3 translate-y-3"
-                fillClassName={`backdrop-blur-xl ${
-                  theme === 'cyber'
-                    ? 'glass-fallback-dark bg-[#0B1020]/95'
-                    : 'glass-fallback-card bg-[#00229E]/95'
-                }`}
+                fillClassName="backdrop-blur-xl glass-fallback-card bg-[#00229E]/95"
               />
               {/* Close Button — inset far enough to clear the top-right
                   notch diagonal, pinned outside the scroll flow */}
