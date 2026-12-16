@@ -451,9 +451,26 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
   return (
     <section
-      ref={heroAreaRef}
-      className="relative z-10 pt-16 sm:pt-20 md:pt-24 lg:pt-28 pb-20 md:pb-32 px-4 flex flex-col items-center justify-center w-full max-w-[1440px] mx-auto overflow-hidden"
+      // Full-bleed: no max-width cap on the section itself, so the KineticGrid
+      // canvas (absolute inset-0) covers the hero edge to edge on wide
+      // screens instead of stopping at a 1440px container with plain empty
+      // bands on both sides. Content stays centred via its own max-w wrappers.
+      // overflow-x-clip (not overflow-hidden) so dragged objects are never
+      // hard-clipped vertically at the hero boundary; horizontal clipping at
+      // the viewport edge plus the App root's overflow-x-clip keeps the page
+      // from ever shifting sideways.
+      className="relative z-10 pt-16 sm:pt-20 md:pt-24 lg:pt-28 pb-20 md:pb-32 px-4 flex flex-col items-center justify-center w-full overflow-x-clip"
     >
+      {/* Drag bounds for the words/glass cards: inset from the hero edges so a
+          dragged object (rotated/scaled while dragging, so its visual box is
+          bigger than its layout box) always stays fully visible inside the
+          hero instead of being cut off at the edge. Combined with
+          dragElastic={0} there is no overshoot past these bounds. */}
+      <div
+        ref={heroAreaRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-2 inset-y-6 sm:inset-10"
+      />
       <KineticGrid theme={theme} disabled={isOptimized} />
 
       {/* Ambient Cyber Theme Glow (Normal Mode only) */}
@@ -490,7 +507,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <motion.div
               drag
               dragConstraints={heroAreaRef}
-              dragElastic={0.12}
+              dragElastic={0}
               dragMomentum={false}
               whileHover={{ scale: 1.03 }}
               whileDrag={{
@@ -519,7 +536,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <motion.div
               drag
               dragConstraints={heroAreaRef}
-              dragElastic={0.12}
+              dragElastic={0}
               dragMomentum={false}
               whileHover={{ scale: 1.03 }}
               whileDrag={{
@@ -548,7 +565,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <motion.div
               drag
               dragConstraints={heroAreaRef}
-              dragElastic={0.12}
+              dragElastic={0}
               dragMomentum={false}
               whileHover={{ scale: 1.03 }}
               whileDrag={{
@@ -595,7 +612,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <motion.div
               drag
               dragConstraints={heroAreaRef}
-              dragElastic={0.12}
+              dragElastic={0}
               dragMomentum={false}
               whileHover={{ scale: 1.05 }}
               whileDrag={{
@@ -684,7 +701,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <motion.div
               drag
               dragConstraints={heroAreaRef}
-              dragElastic={0.12}
+              dragElastic={0}
               dragMomentum={false}
               whileHover={{ scale: 1.05 }}
               whileDrag={{
