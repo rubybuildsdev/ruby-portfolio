@@ -5,13 +5,9 @@ import { Mail, ArrowUp, Heart, Sparkles, Copy, Check } from 'lucide-react';
 import { GithubIcon as Github } from './Icons';
 import { playSuccessSound } from '../lib/soundFx';
 
-interface ContactFooterProps {
-  theme?: 'classic' | 'cyber';
-}
-
 const CURRENT_YEAR = new Date().getFullYear();
 
-export const ContactFooter: React.FC<ContactFooterProps> = ({ theme = 'classic' }) => {
+export const ContactFooter: React.FC = () => {
   const [copied, setCopied] = useState(false);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -52,7 +48,7 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({ theme = 'classic' 
     <footer
       id="contact"
       className={`text-white pt-20 pb-12 px-6 md:px-10 relative z-20 w-full transition-colors duration-500 overflow-hidden scroll-mt-20 md:scroll-mt-24 ${
-        theme === 'cyber' ? 'bg-[#08090E]' : 'bg-[#0038FF]'
+        'bg-[var(--footer)]'
       }`}
     >
       {/* Background Grid Pattern */}

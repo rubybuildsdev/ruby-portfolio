@@ -424,7 +424,7 @@ export function CardFan({
 
   const css = `
 @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&display=swap');
-.${sc}{--ink:#00145C;--tx:#00145C;--tx3:rgba(0,20,92,.45);--bezel:#00145C;--glass:rgba(0,20,92,.92);--glass-bd:#00145C;color:var(--tx)}
+.${sc}{--ink:var(--fan-ink);--tx:var(--fan-ink);--tx3:rgba(0,20,92,.45);--bezel:#00145C;--glass:rgba(0,20,92,.92);--glass-bd:#00145C;color:var(--tx)}
 @keyframes ${sc}-draw{to{stroke-dashoffset:0}}
 @keyframes ${sc}-fade{to{opacity:1}}
 @keyframes ${sc}-ink{from{opacity:0;transform:translateY(4px) rotate(-2deg);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}

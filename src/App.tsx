@@ -124,7 +124,7 @@ export function App() {
       <MotionConfig reducedMotion={isOptimized ? 'always' : 'user'}>
         <div
           className={`min-h-screen ${
-            theme === 'cyber' ? 'bg-[#08090E]' : 'bg-[#0038FF]'
+            'bg-[var(--page)]'
           } transition-colors duration-500 flex flex-col font-sans selection:bg-[#CCFF00] selection:text-black relative overflow-x-clip w-full scroll-smooth`}
         >
           <ScrollProgressBar />
@@ -163,7 +163,7 @@ export function App() {
             </Suspense>
             <JourneySection />
           </main>
-          <ContactFooter theme={theme} />
+          <ContactFooter />
         </div>
       </MotionConfig>
     </ErrorBoundary>

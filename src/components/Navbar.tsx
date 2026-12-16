@@ -112,7 +112,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const renderSettingsPanel = () => (
     <div
-      className="animate-slide-down absolute top-full right-0 mt-2.5 w-64 border-2 border-white/25 rounded-none p-3.5 shadow-[6px_6px_0_rgba(0,0,0,0.35)] z-50 flex flex-col gap-2 bg-[#00145C] text-white"
+      className="animate-slide-down absolute top-full right-0 mt-2.5 w-64 border-2 border-white/25 rounded-none p-3.5 shadow-[6px_6px_0_rgba(0,0,0,0.35)] z-50 flex flex-col gap-2 bg-[var(--nav)] text-white"
       style={{
         backdropFilter: 'blur(20px)',
         WebkitBackdropFilter: 'blur(20px)',
@@ -205,7 +205,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     >
       <nav aria-label="Primary" className="relative z-30 w-full">
         {/* Navy navbar bar (hero overhaul mockup) */}
-        <div className="flex items-center justify-between gap-4 px-4 sm:px-6 lg:px-10 py-3 w-full bg-[#00145C] rounded-none">
+        <div className="flex items-center justify-between gap-4 px-4 sm:px-6 lg:px-10 py-3 w-full bg-[var(--nav)] rounded-none">
           {/* Brand Logo */}
           <a href="#" className="font-black tracking-tight text-xl md:text-2xl text-[#CCFF00] uppercase" aria-label="Ruby — back to top">
             {portfolioConfig.name}
@@ -289,7 +289,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Mobile Dropdown Menu */}
         {mobileMenuOpen && (
           <div
-            className="animate-slide-down absolute top-full left-0 right-0 border-t-2 border-white/15 rounded-none p-4 sm:p-5 flex flex-col gap-2 z-50 md:hidden bg-[#00145C] text-white"
+            className="animate-slide-down absolute top-full left-0 right-0 border-t-2 border-white/15 rounded-none p-4 sm:p-5 flex flex-col gap-2 z-50 md:hidden bg-[var(--nav)] text-white"
             style={{
               backdropFilter: 'blur(20px)',
               WebkitBackdropFilter: 'blur(20px)',

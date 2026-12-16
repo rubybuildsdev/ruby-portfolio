@@ -16,8 +16,69 @@ html, body, #root {
   overflow-x: clip;
 }
 
-html.theme-cyber body {
-  background-color: #08090E;
+/* ── Theme tokens ──────────────────────────────────────────────────────
+   One source of truth: App toggles html.theme-cyber (persisted as
+   ruby_theme, anti-FOUC script in index.html). Every section reads
+   these variables instead of hardcoding its own palette, so classic
+   and cyber stay coherent everywhere — no section is forced white or
+   black against the active theme. Accent lime + deep navy are shared
+   brand colours in both themes. */
+:root {
+  --page: #0038FF;
+  --nav: #00145C;
+  --hero: #0038FF;
+  --hero-grid: rgba(255, 255, 255, 0.15);
+  --hero-stroke: #00145C;
+  --marquee: #00145C;
+  --surface: #ffffff;
+  --surface-ink: #00145C;
+  --surface-soft: rgba(0, 20, 92, 0.75);
+  --surface-line: #00145C;
+  --surface-grid: rgba(0, 20, 92, 0.07);
+  --card: #F8F9FA;
+  --card-line: rgba(0, 20, 92, 0.18);
+  --playground: #0038FF;
+  --footer: #0038FF;
+  --stat-bg: #ffffff;
+  --stat-ink: #00145C;
+  --stat-line: #00145C;
+  --cat-fill: #00145C;
+  --cat-hover: #00229E;
+  --modal-fill: rgba(0, 34, 158, 0.95);
+  --fan-ink: #00145C;
+  --chip-bg: #ffffff;
+  --chip-ink: #000000;
+}
+
+html.theme-cyber {
+  --page: #08090E;
+  --nav: #05070D;
+  --hero: #070B1C;
+  --hero-grid: rgba(120, 160, 255, 0.18);
+  --hero-stroke: #0038FF;
+  --marquee: #05070D;
+  --surface: #0A0E1C;
+  --surface-ink: #ffffff;
+  --surface-soft: rgba(255, 255, 255, 0.72);
+  --surface-line: rgba(204, 255, 0, 0.55);
+  --surface-grid: rgba(255, 255, 255, 0.06);
+  --card: #10162E;
+  --card-line: rgba(255, 255, 255, 0.16);
+  --playground: #08090E;
+  --footer: #08090E;
+  --stat-bg: #10162E;
+  --stat-ink: #ffffff;
+  --stat-line: #CCFF00;
+  --cat-fill: #121A38;
+  --cat-hover: #1D2C63;
+  --modal-fill: rgba(10, 16, 40, 0.96);
+  --fan-ink: #CCFF00;
+  --chip-bg: #10162E;
+  --chip-ink: #ffffff;
+}
+
+body {
+  background-color: var(--page);
 }
 
 /* Shared Subtle Grid Background */

@@ -45,7 +45,7 @@ const TOOLCHAIN_STACKS: ToolchainItem[][] = [
  */
 export const TechMarqueeDivider: React.FC = () => {
   return (
-    <div className="relative z-20 w-full bg-[#00145C] text-white border-y-4 border-[#CCFF00] py-5 md:py-6 overflow-hidden">
+    <div className="relative z-20 w-full bg-[var(--marquee)] transition-colors duration-500 text-white border-y-4 border-[#CCFF00] py-5 md:py-6 overflow-hidden">
       <div className="max-w-6xl mx-auto px-6 md:px-10">
         <span className="text-xs font-black uppercase tracking-widest text-[#CCFF00]">
           Core Technologies &amp; Tooling

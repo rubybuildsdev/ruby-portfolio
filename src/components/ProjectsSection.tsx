@@ -132,7 +132,7 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
         fillClassName={`transition-colors duration-300 ${
           isActive
             ? 'bg-[#CCFF00]'
-            : 'bg-[#00145C] group-hover/cat:bg-[#00229E]'
+            : 'bg-[var(--cat-fill)] group-hover/cat:bg-[var(--cat-hover)]'
         }`}
       />
       <span
@@ -146,7 +146,7 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
           </span>
           <span
             className={`text-[11px] font-black px-2 py-0.5 rounded-none border-2 border-[#00145C] tabular-nums ${
-              isActive ? 'bg-[#00145C] text-[#CCFF00]' : 'bg-white text-[#00145C]'
+              isActive ? 'bg-[#00145C] text-[#CCFF00]' : 'bg-[var(--chip-bg)] text-[var(--chip-ink)]'
             }`}
           >
             <AnimatedCount value={count} active={hovered} reduceMotion={reduceMotion} />
@@ -315,11 +315,11 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
     filteredProjects[Math.min(fanIndex, filteredProjects.length - 1)];
 
   return (
-    // Featured Projects is always white with navy text — the cyber
-    // theme must not turn this section black, so it takes no theme prop.
+    // Surface colours come from the theme tokens: white + navy ink in
+    // classic, dark navy + white ink in cyber.
     <section
       id="projects"
-      className="pt-20 pb-8 md:pt-24 md:pb-10 px-6 md:px-10 relative z-20 w-full overflow-x-clip scroll-mt-20 md:scroll-mt-24 bg-white text-[#00145C]"
+      className="pt-20 pb-8 md:pt-24 md:pb-10 px-6 md:px-10 relative z-20 w-full overflow-x-clip scroll-mt-20 md:scroll-mt-24 bg-[var(--surface)] text-[var(--surface-ink)] transition-colors duration-500"
     >
       {/* Background Grid Pattern */}
       <div
@@ -327,7 +327,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
         className="absolute inset-0 pointer-events-none"
         style={{
           backgroundImage:
-            'linear-gradient(to right, rgba(0,20,92,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,20,92,0.07) 1px, transparent 1px)',
+            'linear-gradient(to right, var(--surface-grid) 1px, transparent 1px), linear-gradient(to bottom, var(--surface-grid) 1px, transparent 1px)',
           backgroundSize: '4rem 4rem',
         }}
       ></div>
@@ -340,18 +340,18 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.6 }}
-          className="flex flex-col md:flex-row md:items-end justify-between mb-10 border-b-2 border-[#00145C] pb-8 gap-4"
+          className="flex flex-col md:flex-row md:items-end justify-between mb-10 border-b-2 border-[var(--surface-line)] pb-8 gap-4"
         >
           <div>
             <div className="inline-flex items-center gap-1.5 font-black text-xs uppercase tracking-wider mb-2 px-2 py-1 border-2 border-[#00145C] shadow-[3px_3px_0_#00145C] bg-[#CCFF00] text-[#00145C]">
               <Sparkles className="w-4 h-4 animate-spin" style={{ animationDuration: '6s' }} aria-hidden="true" />
               <span>Projects & Explorations</span>
             </div>
-            <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tight text-[#00145C]">
+            <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tight text-[var(--surface-ink)]">
               FEATURED PROJECTS
             </h2>
           </div>
-          <p className="max-w-md text-sm md:text-base font-medium text-[#00145C]/75">
+          <p className="max-w-md text-sm md:text-base font-medium text-[var(--surface-soft)]">
             Browse by category, drag the deck, then click the centre card for the details.
           </p>
         </motion.div>
@@ -407,8 +407,8 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
 
         {fanProject && (
           <div className="mt-2 text-center">
-            <p className="mx-auto max-w-xl text-sm font-medium text-[#00145C]/75">
-              <span className="font-black text-[#00145C]">{fanProject.title}</span>
+            <p className="mx-auto max-w-xl text-sm font-medium text-[var(--surface-soft)]">
+              <span className="font-black text-[var(--surface-ink)]">{fanProject.title}</span>
               {fanProject.tagline ? ` — ${fanProject.tagline}` : ''}
             </p>
           </div>
@@ -472,7 +472,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
               <NotchedLayers
                 size={34}
                 shadowClassName="bg-[#00145C] translate-x-3 translate-y-3"
-                fillClassName="backdrop-blur-xl glass-fallback-card bg-[#00229E]/95"
+                fillClassName="backdrop-blur-xl glass-fallback-card bg-[var(--modal-fill)]"
               />
               {/* Close Button — inset far enough to clear the top-right
                   notch diagonal, pinned outside the scroll flow */}

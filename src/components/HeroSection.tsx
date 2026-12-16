@@ -52,7 +52,7 @@ const KineticGrid: React.FC<{ disabled?: boolean }> = ({
     let pointerInside = false;
     const ripples: { x: number; y: number; start: number }[] = [];
 
-    const lineBase = 'rgba(255,255,255,0.15)';
+    const lineBase = getComputedStyle(document.documentElement).getPropertyValue('--hero-grid').trim() || 'rgba(255,255,255,0.15)';
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
@@ -224,6 +224,9 @@ const KineticGrid: React.FC<{ disabled?: boolean }> = ({
       { threshold: 0.02 }
     );
     intersectionObserver.observe(canvas);
+    // Theme toggle changes --hero-grid; redraw so lines recolour at once.
+    const themeObserver = new MutationObserver(() => draw(performance.now()));
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
@@ -232,6 +235,7 @@ const KineticGrid: React.FC<{ disabled?: boolean }> = ({
       if (raf !== null) cancelAnimationFrame(raf);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
+      themeObserver.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('visibilitychange', onVisibility);
@@ -292,9 +296,9 @@ const HeroBadgeText: React.FC<{ phrases: string[]; disabled?: boolean }> = ({
 // RUBY behind a large transparent cutout grounded at the hero base,
 // CODE / LEARN / REPEAT top-left, bio bottom-left, stat cards right,
 // typing badge overlapping the avatar, tech marquee strip closing the
-// hero (rendered by App right after this section). The hero is always
-// electric blue — the cyber theme must not turn it black, so this
-// component deliberately takes no theme prop.
+// hero (rendered by App right after this section). Colours come from
+// the theme tokens in index.css: electric blue in classic, dark navy
+// in cyber — the grid, lime nodes and white RUBY stay alive in both.
 export const HeroSection: React.FC<HeroSectionProps> = ({
   isOptimized = false,
 }) => {
@@ -346,14 +350,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
   const wordStyle: React.CSSProperties = {
     fontFamily: '"Arial Black", Impact, sans-serif',
-    WebkitTextStroke: '2px #00145C',
-    textShadow: '4px 4px 0 #00145C',
+    WebkitTextStroke: '2px var(--hero-stroke)',
+    textShadow: '4px 4px 0 var(--hero-stroke)',
   };
 
   return (
     <section
       ref={sectionRef}
-      className="relative z-10 w-full overflow-x-clip bg-[#0038FF]"
+      className="relative z-10 w-full overflow-x-clip bg-[var(--hero)] transition-colors duration-500"
       aria-label="Ruby — introduction"
     >
       <KineticGrid disabled={isOptimized} />
@@ -381,8 +385,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           style={{
             fontFamily: '"Arial Black", Impact, sans-serif',
             fontSize: 'clamp(4.5rem, 19vw, 17rem)',
-            WebkitTextStroke: '3px #00145C',
-            textShadow: '8px 8px 0 #00145C',
+            WebkitTextStroke: '3px var(--hero-stroke)',
+            textShadow: '8px 8px 0 var(--hero-stroke)',
           }}
         >
           RUBY
@@ -437,15 +441,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
         {/* Stat cards — right on desktop, row on mobile */}
         <div className="relative z-20 mt-6 flex w-full max-w-md gap-3 self-start pb-10 sm:gap-4 lg:absolute lg:bottom-[13%] lg:right-14 xl:right-20 lg:mt-0 lg:w-auto lg:flex-col lg:pb-0">
-          <div className="flex flex-1 items-center gap-3 border-[3px] border-[#00145C] bg-white px-4 py-3 shadow-[6px_6px_0_#00145C] lg:flex-none lg:px-5">
-            <span className="text-4xl font-black leading-none text-[#00145C]">{deployedProjects}</span>
-            <span className="font-mono text-sm font-black uppercase tracking-wide text-[#00145C]">
+          <div className="flex flex-1 items-center gap-3 border-[3px] border-[var(--stat-line)] bg-[var(--stat-bg)] px-4 py-3 shadow-[6px_6px_0_var(--stat-line)] lg:flex-none lg:px-5">
+            <span className="text-4xl font-black leading-none text-[var(--stat-ink)]">{deployedProjects}</span>
+            <span className="font-mono text-sm font-black uppercase tracking-wide text-[var(--stat-ink)]">
               Deployed
             </span>
           </div>
-          <div className="flex flex-1 items-center gap-3 border-[3px] border-[#00145C] bg-white px-4 py-3 shadow-[6px_6px_0_#00145C] lg:flex-none lg:px-5">
-            <span className="text-4xl font-black leading-none text-[#00145C]">{totalProjects}</span>
-            <span className="font-mono text-sm font-black uppercase tracking-wide text-[#00145C]">
+          <div className="flex flex-1 items-center gap-3 border-[3px] border-[var(--stat-line)] bg-[var(--stat-bg)] px-4 py-3 shadow-[6px_6px_0_var(--stat-line)] lg:flex-none lg:px-5">
+            <span className="text-4xl font-black leading-none text-[var(--stat-ink)]">{totalProjects}</span>
+            <span className="font-mono text-sm font-black uppercase tracking-wide text-[var(--stat-ink)]">
               Projects
             </span>
           </div>

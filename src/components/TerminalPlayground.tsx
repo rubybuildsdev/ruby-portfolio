@@ -594,7 +594,7 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
       ref={sectionRef}
       id="playground"
       className={`pt-2 pb-10 md:pt-3 md:pb-14 px-4 sm:px-6 md:px-10 relative z-20 w-full transition-colors duration-500 overflow-hidden scroll-mt-20 md:scroll-mt-24 ${
-        theme === 'cyber' ? 'bg-[#08090E] text-white' : 'bg-[#0038FF] text-white'
+        'bg-[var(--playground)] text-white'
       }`}
     >
       {/* Background Grid Pattern - EXACT UNIFORM MATCH TO HERO AND PROJECTS */}
