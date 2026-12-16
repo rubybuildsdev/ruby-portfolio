@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { portfolioConfig } from '../data/portfolioData';
 import { ArrowGreenLeft, ArrowGreenRight, CircularBadge } from './SvgAccents';
 import { GithubIcon, ReactIcon, NodeJsIcon } from './Icons';
+import { Typewriter } from './Typewriter';
 
 interface HeroSectionProps {
   theme?: 'classic' | 'cyber';
@@ -28,7 +29,7 @@ const FOCUS_STACKS = [
 ];
 
 // Hero badge lines (module-level so the array identity is stable across
-// renders — the Text Rotate interval keys off this list).
+// renders — the Typewriter loop must never restart on parent re-renders).
 const HERO_BADGE_PHRASES = [
   "playing with small web tools as I learn",
   "trying out little open source experiments",
@@ -38,7 +39,10 @@ const HERO_BADGE_PHRASES = [
 
 // Kinetic Grid hero background (own implementation, inspired by the Satori UI
 // concept on 21st.dev — no 21st source/credits used). A canvas grid whose
-// lines bend toward the pointer and ripple on click. The canvas itself is
+// lines bend very gently toward the pointer (wide radius, small pull,
+// no lime nodes) and ripple softly on click. This is the ONLY hero grid:
+// the old CSS .bg-grid-pattern layer in App.tsx was removed because the
+// two misaligned grids (64px CSS + 48px canvas) looked duplicated. The canvas itself is
 // pointer-events-none and listens on window, so hero text, buttons and the
 // draggable glass cards stay fully clickable/draggable and scroll is never
 // intercepted. Animation pauses off-viewport / on hidden tabs, stops once
@@ -59,7 +63,7 @@ const KineticGrid: React.FC<{ theme?: 'classic' | 'cyber'; disabled?: boolean }>
     if (!ctx) return;
 
     const SPACING = 48;
-    const RADIUS = 190;
+    const RADIUS = 340;
     let width = 0;
     let height = 0;
     let raf: number | null = null;
@@ -91,8 +95,9 @@ const KineticGrid: React.FC<{ theme?: 'classic' | 'cyber'; disabled?: boolean }>
         const vy = pointerY - y;
         const dist = Math.hypot(vx, vy);
         if (dist < RADIUS && dist > 0.001) {
-          const falloff = (1 - dist / RADIUS) ** 2;
-          const pull = falloff * 26 * strength;
+          const t = 1 - dist / RADIUS;
+          const falloff = t * t * (3 - 2 * t); // smoothstep, no pinch point
+          const pull = falloff * 8 * strength;
           dx += (vx / dist) * pull;
           dy += (vy / dist) * pull;
           glow = Math.max(glow, falloff * strength);
@@ -106,7 +111,7 @@ const KineticGrid: React.FC<{ theme?: 'classic' | 'cyber'; disabled?: boolean }>
         const dist = Math.hypot(vx, vy);
         const band = Math.abs(dist - ringRadius);
         if (band < 70 && dist > 0.001) {
-          const amp = (1 - band / 70) * Math.max(0, 1 - age / 1.1) * 16;
+          const amp = (1 - band / 70) * Math.max(0, 1 - age / 1.1) * 6;
           dx += (vx / dist) * amp;
           dy += (vy / dist) * amp;
           glow = Math.max(glow, (1 - band / 70) * Math.max(0, 1 - age / 1.1));
@@ -143,20 +148,6 @@ const KineticGrid: React.FC<{ theme?: 'classic' | 'cyber'; disabled?: boolean }>
         ctx.strokeStyle = lineBase;
         ctx.lineWidth = 1;
         ctx.stroke();
-      }
-      // Lime nodes near the pointer / ripple ring — the brutalist accent.
-      if (strength > 0.01 || ripples.length > 0) {
-        for (let c = 0; c < cols; c++) {
-          for (let r = 0; r < rows; r++) {
-            const [px, py, glow] = displace(c * SPACING, r * SPACING, now);
-            if (glow > 0.12) {
-              ctx.beginPath();
-              ctx.arc(px, py, 1.6 + glow * 2.2, 0, Math.PI * 2);
-              ctx.fillStyle = `rgba(204,255,0,${(glow * 0.85).toFixed(3)})`;
-              ctx.fill();
-            }
-          }
-        }
       }
     };
 
@@ -269,11 +260,11 @@ const KineticGrid: React.FC<{ theme?: 'classic' | 'cyber'; disabled?: boolean }>
   );
 };
 
-// Text Rotate hero badge (own implementation, Fancy Components pattern):
-// phrases swap inside a lime highlight box with a thick dark-navy border,
-// characters staggering up. Box width animates smoothly via Motion layout
-// so the pill never jumps. Reduced motion / Lite Mode: plain swap, no anim.
-const TextRotateBadge: React.FC<{ phrases: string[]; disabled?: boolean }> = ({
+// Hero badge typing text: the original Typewriter effect, restored at
+// Ruby's request. The longest phrase is rendered invisibly underneath to
+// reserve width, so the single unified pill never resizes while typing.
+// Reduced motion / Lite Mode: phrases swap plainly every 3s, no typing.
+const HeroBadgeText: React.FC<{ phrases: string[]; disabled?: boolean }> = ({
   phrases,
   disabled = false,
 }) => {
@@ -282,61 +273,29 @@ const TextRotateBadge: React.FC<{ phrases: string[]; disabled?: boolean }> = ({
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
-    if (phrases.length < 2) return;
+    if (!still || phrases.length < 2) return;
     const id = setInterval(() => {
       if (!document.hidden) setIndex((prev) => (prev + 1) % phrases.length);
     }, 3000);
     return () => clearInterval(id);
-  }, [phrases]);
+  }, [still, phrases]);
 
-  const phrase = phrases[index % phrases.length];
+  const longest = phrases.reduce((a, b) => (b.length > a.length ? b : a), '');
 
   return (
-    <span className="inline-flex min-w-0 items-center">
+    <span className="relative inline-flex min-w-0 items-center font-mono text-[10px] min-[400px]:text-[11px] sm:text-sm font-bold text-white">
       <span className="sr-only">{phrases.join('. ')}</span>
-      <motion.span
-        layout={!still}
-        transition={{ layout: { type: 'spring', stiffness: 320, damping: 32 } }}
-        aria-hidden="true"
-        className="inline-flex h-7 sm:h-8 items-center overflow-hidden whitespace-nowrap rounded-md border-2 border-[#00145C] bg-[#CCFF00] px-2.5 sm:px-3 text-[11px] sm:text-sm font-bold text-[#00145C] shadow-[3px_3px_0_#00145C]"
-      >
+      <span aria-hidden="true" className="invisible whitespace-nowrap">
+        {longest}
+        <span className="ml-0.5">▋</span>
+      </span>
+      <span aria-hidden="true" className="absolute left-0 top-1/2 -translate-y-1/2 whitespace-nowrap">
         {still ? (
-          <span>{phrase}</span>
+          <span>{phrases[index % phrases.length]}</span>
         ) : (
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span
-              key={phrase}
-              className="inline-flex"
-              initial="hidden"
-              animate="visible"
-              exit="exit"
-              variants={{
-                visible: { transition: { staggerChildren: 0.012 } },
-                exit: { transition: { staggerChildren: 0.006, staggerDirection: -1 } },
-              }}
-            >
-              {phrase.split('').map((char, i) => (
-                <motion.span
-                  key={`${phrase}-${i}`}
-                  className="inline-block"
-                  variants={{
-                    hidden: { y: '110%', opacity: 0, rotateX: 70 },
-                    visible: {
-                      y: '0%',
-                      opacity: 1,
-                      rotateX: 0,
-                      transition: { type: 'spring', stiffness: 420, damping: 30 },
-                    },
-                    exit: { y: '-110%', opacity: 0, transition: { duration: 0.14 } },
-                  }}
-                >
-                  {char === ' ' ? '\u00A0' : char}
-                </motion.span>
-              ))}
-            </motion.span>
-          </AnimatePresence>
+          <Typewriter phrases={phrases} className="text-white" cursorClassName="text-[#CCFF00]" />
         )}
-      </motion.span>
+      </span>
     </span>
   );
 };
@@ -491,17 +450,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </div>
       )}
 
-      {/* Subtitle / Status Pill with Text Rotate highlight badge */}
+      {/* Status badge: one unified pill — typing phrase + Always Curious */}
       <motion.div
         initial={{ opacity: 0, y: -15 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="glass-fallback-dark relative z-10 flex items-center gap-2 sm:gap-2.5 bg-black/40 backdrop-blur-md border border-white/30 px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-full mb-6 sm:mb-8 md:mb-12 text-white text-xs md:text-sm font-semibold shadow-xl max-w-[calc(100vw-2rem)]"
+        className="relative z-10 flex items-center gap-2 sm:gap-2.5 rounded-full border-2 border-[#00145C] bg-[#00145C] px-3.5 sm:px-5 py-2 sm:py-2.5 shadow-[4px_4px_0_#CCFF00] mb-6 sm:mb-8 md:mb-12 max-w-[calc(100vw-2rem)]"
       >
         <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[#CCFF00] animate-ping shrink-0"></span>
-        <TextRotateBadge phrases={HERO_BADGE_PHRASES} disabled={isOptimized} />
+        <HeroBadgeText phrases={HERO_BADGE_PHRASES} disabled={isOptimized} />
         <span className="hidden sm:inline text-white/40">•</span>
-        <span className="hidden sm:inline text-[#CCFF00] font-bold text-xs uppercase tracking-wider">
+        <span className="hidden sm:inline text-[#CCFF00] font-bold text-xs uppercase tracking-wider whitespace-nowrap">
           Always Curious
         </span>
       </motion.div>

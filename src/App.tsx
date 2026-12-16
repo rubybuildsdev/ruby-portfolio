@@ -136,8 +136,8 @@ export function App() {
           {/* Interactive Cursor Trail (disabled in Lite Mode) */}
           <CursorTrail disabled={isOptimized} />
 
-          {/* Background Grid Pattern for the top Hero area */}
-          <div className="absolute inset-0 bg-grid-pattern pointer-events-none z-0 h-[1100px]"></div>
+          {/* Hero grid lives in HeroSection (KineticGrid canvas) only — a
+              second CSS grid here made the pattern look duplicated. */}
 
           <Navbar
             theme={theme}
