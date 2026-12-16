@@ -81,10 +81,7 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
             RUBY LIVE DEV SHELL v2.4.0 (x86_64-rubyos)
           </div>
           <div className="text-white/60 text-xs">
-            Type a command below or click a quick chip to explore projects, run test pipelines, or grab a developer joke.
-          </div>
-          <div className="text-white/40 text-[11px] pt-1">
-            Type <span className="text-[#CCFF00] font-bold">help</span> to list all commands, or try <span className="text-[#CCFF00] font-bold">joke</span> / <span className="text-[#CCFF00] font-bold">coffee</span>.
+            Type <span className="text-[#CCFF00] font-bold">help</span> for all commands, or tap a chip below.
           </div>
         </div>
       ),
@@ -107,15 +104,9 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
 
   const quickChips = [
     { label: 'help', cmd: 'help' },
-    { label: 'about', cmd: 'about' },
-    { label: 'skills', cmd: 'skills' },
     { label: 'projects', cmd: 'projects' },
     { label: 'run test', cmd: 'run test' },
     { label: 'joke', cmd: 'joke' },
-    { label: 'coffee', cmd: 'coffee' },
-    { label: 'curl /api', cmd: 'curl /api/portfolio' },
-    { label: 'theme', cmd: 'theme --toggle' },
-    { label: 'clear', cmd: 'clear' },
   ];
 
   const triggerShake = useCallback(() => {
@@ -217,7 +208,7 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
         type: 'output',
         content: (
           <div className="space-y-1.5 py-1 text-xs md:text-sm font-mono text-white/90">
-            <div className="text-[#CCFF00] font-bold">{portfolioConfig.name}: Full-Stack Developer</div>
+            <div className="text-[#CCFF00] font-bold">{portfolioConfig.name}: learning in public</div>
             <div className="text-white/70">
               Web developer from Indonesia. Building clean web apps, 3D simulations in Three.js, and practical AI tools.
             </div>
@@ -540,7 +531,7 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
           autoDemoStarted.current = true;
           observer.disconnect();
 
-          const demoCommands = ['whoami', 'skills', 'run test'];
+          const demoCommands = ['whoami'];
           let cumulativeDelay = 1500;
 
           const typeAndExecute = (cmd: string, startDelay: number) => {
@@ -602,7 +593,7 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
     <section
       ref={sectionRef}
       id="playground"
-      className={`pt-2 pb-20 md:pt-4 md:pb-28 px-4 sm:px-6 md:px-10 relative z-20 w-full transition-colors duration-500 overflow-hidden scroll-mt-20 md:scroll-mt-24 ${
+      className={`pt-2 pb-10 md:pt-3 md:pb-14 px-4 sm:px-6 md:px-10 relative z-20 w-full transition-colors duration-500 overflow-hidden scroll-mt-20 md:scroll-mt-24 ${
         theme === 'cyber' ? 'bg-[#08090E] text-white' : 'bg-[#0038FF] text-white'
       }`}
     >
@@ -610,7 +601,7 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
       <div className="absolute inset-0 bg-grid-pattern pointer-events-none"></div>
 
       {/* Subtle Section Bridge Divider */}
-      <div className="max-w-6xl mx-auto relative z-10 mb-8 pt-2">
+      <div className="max-w-6xl mx-auto relative z-10 mb-5 pt-2">
         <div className="w-full border-t border-white/20"></div>
       </div>
 
@@ -622,19 +613,19 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.6 }}
-          className="flex flex-col md:flex-row md:items-end justify-between mb-12 border-b border-white/15 pb-6 gap-4"
+          className="flex flex-col md:flex-row md:items-end justify-between mb-6 border-b border-white/15 pb-4 gap-3"
         >
           <div>
             <div className="inline-flex items-center gap-1.5 text-[#CCFF00] font-black text-xs uppercase tracking-wider mb-2">
               <Sparkles className="w-4 h-4 animate-spin" style={{ animationDuration: '8s' }} />
               <span>Interactive Console</span>
             </div>
-            <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tight text-white">
+            <h2 className="text-2xl md:text-4xl font-black uppercase tracking-tight text-white">
               LIVE DEV PLAYGROUND
             </h2>
           </div>
-          <p className="text-white/70 max-w-md text-sm md:text-base font-medium">
-            An interactive console for my workflow. Run commands, inspect JSON payloads, or look for developer easter eggs.
+          <p className="text-white/70 max-w-sm text-sm font-medium">
+            A small interactive console. Run a command, or tap a chip.
           </p>
         </motion.div>
 
@@ -644,13 +635,13 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.6 }}
-          className={`glass-fallback-dark w-full rounded-none border border-white/20 bg-black/45 backdrop-blur-2xl shadow-[0_25px_60px_rgba(0,0,0,0.5)] overflow-hidden flex flex-col ${isShaking ? 'animate-shake' : ''}`}
+          className={`glass-fallback-dark w-full max-w-3xl mx-auto rounded-none border border-white/20 bg-black/45 backdrop-blur-2xl shadow-[0_25px_60px_rgba(0,0,0,0.5)] overflow-hidden flex flex-col ${isShaking ? 'animate-shake' : ''}`}
           onClick={() => {
             interruptAutoDemo();
           }}
         >
           {/* Window Chrome Header */}
-          <div className="bg-white/10 px-4 md:px-6 py-3.5 border-b border-white/15 flex items-center justify-between">
+          <div className="bg-white/10 px-4 md:px-5 py-2.5 border-b border-white/15 flex items-center justify-between">
             {/* Traffic Light Dots */}
             <div className="flex items-center gap-2">
               <div className="w-3 h-3 rounded-full bg-[#FF5F56] border border-black/20 shadow-xs"></div>
@@ -700,7 +691,7 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
           </div>
 
           {/* Quick-Action Command Chips */}
-          <div className="bg-white/5 px-4 md:px-6 py-2.5 border-b border-white/10 flex items-center gap-1.5 overflow-x-auto scrollbar-none text-xs">
+          <div className="bg-white/5 px-4 md:px-5 py-2 border-b border-white/10 flex items-center gap-1.5 overflow-x-auto scrollbar-none text-xs">
             <span className="text-white/40 font-mono text-[11px] shrink-0 mr-1 hidden sm:inline">Quick commands:</span>
             {quickChips.map((chip) => (
               <button
@@ -719,7 +710,7 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
           <div
             ref={logsContainerRef}
             onClick={() => inputRef.current?.focus()}
-            className="relative p-4 md:p-6 min-h-[250px] sm:min-h-[300px] max-h-[380px] sm:max-h-[440px] overflow-y-auto modal-scrollbar space-y-3 font-mono cursor-text scroll-smooth"
+            className="relative p-4 min-h-[160px] sm:min-h-[180px] max-h-[240px] sm:max-h-[260px] overflow-y-auto modal-scrollbar space-y-3 font-mono cursor-text scroll-smooth"
           >
             {showSparkBurst && (
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-20">
@@ -757,7 +748,7 @@ export const TerminalPlayground: React.FC<TerminalPlaygroundProps> = ({ theme, o
           {/* Active Command Input Bar */}
           <form
             onSubmit={handleFormSubmit}
-            className="border-t border-white/15 bg-black/60 px-4 md:px-6 py-3 flex items-center gap-2"
+            className="border-t border-white/15 bg-black/60 px-4 md:px-5 py-2.5 flex items-center gap-2"
           >
             <div className="flex items-center gap-1.5 text-xs md:text-sm font-mono text-[#CCFF00] font-bold shrink-0">
               <Terminal className="w-4 h-4 text-[#CCFF00]" />
