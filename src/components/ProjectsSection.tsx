@@ -4,6 +4,7 @@ import { portfolioConfig, type Project } from '../data/portfolioData';
 import { ExternalLink, FolderGit2, Sparkles, X } from 'lucide-react';
 import { GithubIcon as Github } from './Icons';
 import { playModalOpenSound } from '../lib/soundFx';
+import { CardFan } from './ui/card-fan';
 
 interface ProjectsSectionProps {
   theme?: 'classic' | 'cyber';
@@ -173,200 +174,44 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
   );
 };
 
-interface ProjectCardProps {
-  project: Project;
-  index: number;
-  skipVideo: boolean;
-  reduceMotion: boolean;
-  // The shared-element layoutId is only armed on pointerdown/focus of the
-  // card's title button, right before the modal opens. Keeping layoutId off
-  // the grid cards the rest of the time avoids it fighting the filter
-  // layout animation and popLayout exits.
-  morphArmed: boolean;
-  onArmMorph: (project: Project) => void;
-  onSelect: (project: Project) => void;
-}
-
-// Compact grid card. The Focus/highlight banner lives in the detail modal
-// only now — on a small card it just added height; the modal already shows
-// it as "Architecture Focus".
-const ProjectCard: React.FC<ProjectCardProps> = ({
-  project,
-  index,
-  skipVideo,
-  reduceMotion,
-  morphArmed,
-  onArmMorph,
-  onSelect,
-}) => {
-  const mediaContent =
-    project.video && !skipVideo ? (
-      <video
-        src={project.video}
-        poster={project.image}
-        autoPlay
-        loop
-        muted
-        playsInline
-        draggable={false}
-        preload="metadata"
-        aria-label={project.title}
-        className="w-full h-full object-cover object-top group-hover:scale-110 transition-transform duration-500 ease-out motion-reduce:transition-none"
-      />
-    ) : project.image ? (
+// Content rendered inside each CardFan card: the real project cover with
+// its category / deployed badges and a title bar. Pointer events are off
+// so drag and click belong to the fan itself.
+const FanCardContent: React.FC<{ project: Project }> = ({ project }) => (
+  <div className="pointer-events-none relative h-full w-full select-none">
+    {project.image && (
       <img
         src={project.image}
         alt={project.title}
         draggable={false}
-        className="w-full h-full object-cover object-top group-hover:scale-110 transition-transform duration-500 ease-out motion-reduce:transition-none"
         loading="lazy"
         decoding="async"
+        className="absolute inset-0 h-full w-full object-cover object-top"
       />
-    ) : null;
-
-  // Quick actions slide up from the bottom of the cover on hover/focus.
-  // On touch devices (hover: none) they stay visible and tappable.
-  const actionButtons =
-    isDeployed(project) ? (
-      <>
-        <a
-          href={project.demoUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="min-h-[40px] flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-[4px] border-2 border-[#00145C] bg-[#CCFF00] text-[#00145C] font-black text-xs hover:bg-white transition-all shadow-[3px_3px_0_#00145C] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0_#00145C]"
-        >
-          <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Live Demo</span>
-        </a>
-        <a
-          href={project.githubUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="min-h-[40px] flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-[4px] border-2 border-[#00145C] bg-[#00145C]/80 backdrop-blur-sm text-white font-black text-xs hover:bg-white hover:text-[#00145C] transition-all shadow-[3px_3px_0_#00145C] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0_#00145C]"
-        >
-          <Github className="w-3.5 h-3.5" />
-          <span>Code</span>
-        </a>
-      </>
-    ) : project.figmaUrl ? (
-      <a
-        href={project.figmaUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="min-h-[40px] flex-1 flex items-center justify-center gap-2 py-2 px-4 rounded-[4px] border-2 border-[#00145C] bg-white text-[#00145C] font-black text-xs hover:bg-[#CCFF00] transition-all shadow-[3px_3px_0_#00145C] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0_#00145C]"
-      >
-        <ExternalLink className="w-3.5 h-3.5" />
-        <span>View in Figma</span>
-      </a>
-    ) : (
-      <a
-        href={project.githubUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="min-h-[40px] flex-1 flex items-center justify-center gap-2 py-2 px-4 rounded-[4px] border-2 border-[#00145C] bg-white text-[#00145C] font-black text-xs hover:bg-[#CCFF00] transition-all shadow-[3px_3px_0_#00145C] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0_#00145C]"
-      >
-        <Github className="w-3.5 h-3.5" />
-        <span>Source Code</span>
-      </a>
-    );
-
-  return (
-    <motion.div
-      layout={!reduceMotion}
-      initial={reduceMotion ? false : { opacity: 0, y: 28, scale: 0.97 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.15 }}
-      exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -10, scale: 0.96 }}
-      transition={{
-        duration: 0.35,
-        ease: 'easeOut',
-        delay: reduceMotion ? 0 : Math.min(index, 6) * 0.06,
-        layout: { type: 'spring', stiffness: 320, damping: 30 },
-      }}
-      className="h-full"
-    >
-      {/* Hover lift lives on this plain wrapper: Motion owns the transform
-          of the morphing article inside, so a Tailwind translate there
-          would be overridden by its inline transform. */}
-      <div className="group h-full transition-transform duration-300 motion-reduce:transition-none hover:-translate-y-1">
-        <motion.article
-          layoutId={
-            morphArmed && !reduceMotion
-              ? `project-card-${project.id}`
-              : undefined
-          }
-          transition={{
-            layout: { type: 'spring', stiffness: 300, damping: 32 },
-          }}
-          className="relative h-full"
-        >
-          <NotchedLayers
-            size={26}
-            shadowClassName="bg-[#00145C] translate-x-2 translate-y-2 group-hover:translate-x-1 group-hover:translate-y-1 transition-transform duration-300 motion-reduce:transition-none"
-            fillClassName="glass-fallback-card bg-white/10 backdrop-blur-md transition-colors duration-300 group-hover:bg-white/15"
-          />
-          <div className="relative z-10 h-full p-4 flex flex-col">
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <CategoryBadge category={project.category} />
-          {isDeployed(project) ? (
-            <DeployedBadge />
-          ) : project.badge ? (
-            <span className="text-[9px] font-extrabold uppercase bg-[#CCFF00] text-[#00145C] px-2 py-0.5 rounded-[4px] border-2 border-[#00145C] shadow-[3px_3px_0_#00145C] group-hover:scale-105 transition-transform">
-              {project.badge}
-            </span>
-          ) : null}
-        </div>
-
-        {mediaContent && (
-          <div className="w-full aspect-[16/9] overflow-hidden mb-3.5 border-2 border-[#00145C] bg-[#00145C]/50 relative shadow-[4px_4px_0_rgba(0,20,92,0.55)]">
-            {mediaContent}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#00145C]/60 via-transparent to-transparent pointer-events-none"></div>
-            <div className="absolute inset-x-2 bottom-2 z-20 flex items-center gap-2 translate-y-[130%] opacity-0 pointer-events-none transition-all duration-300 ease-out motion-reduce:transition-none group-hover:translate-y-0 group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100 group-focus-within:pointer-events-auto [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto">
-              {actionButtons}
-            </div>
-          </div>
-        )}
-
-        <h3 className="text-lg font-black text-white group-hover:text-[#CCFF00] transition-colors leading-snug">
-          <button
-            type="button"
-            onPointerDown={() => onArmMorph(project)}
-            onFocus={() => onArmMorph(project)}
-            onClick={() => onSelect(project)}
-            aria-label={`Open details for ${project.title}`}
-            className="text-left cursor-pointer after:content-[''] after:absolute after:inset-0 after:z-10"
-          >
-            {project.title}
-          </button>
-        </h3>
-        {project.tagline && (
-          <p className="text-[#CCFF00] text-xs font-bold mt-0.5 mb-2 line-clamp-1">
-            {project.tagline}
-          </p>
-        )}
-        <p className="text-white/90 text-[13px] leading-relaxed font-medium line-clamp-2">
-          {project.description}
+    )}
+    <div className="absolute inset-0 bg-gradient-to-t from-[#00145C]/95 via-[#00145C]/25 to-transparent" />
+    <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
+      <CategoryBadge category={project.category} />
+      {isDeployed(project) ? (
+        <DeployedBadge />
+      ) : project.badge ? (
+        <span className="text-[9px] font-extrabold uppercase bg-[#CCFF00] text-[#00145C] px-2 py-0.5 rounded-[4px] border-2 border-[#00145C] shadow-[3px_3px_0_#00145C]">
+          {project.badge}
+        </span>
+      ) : null}
+    </div>
+    <div className="absolute inset-x-3 bottom-3">
+      <p className="text-base sm:text-lg font-black leading-tight text-white">
+        {project.title}
+      </p>
+      {project.tagline && (
+        <p className="mt-0.5 line-clamp-1 text-[11px] sm:text-xs font-bold text-[#CCFF00]">
+          {project.tagline}
         </p>
-
-        <div className="mt-auto pt-3.5">
-          <div className="flex flex-wrap gap-1.5">
-            {project.tags.map((tag) => (
-              <TagChip key={tag} tag={tag} />
-            ))}
-          </div>
-
-          {!mediaContent && (
-            <div className="relative z-20 flex items-center gap-2 pt-3 border-t-2 border-[#00145C]/60">
-              {actionButtons}
-            </div>
-          )}
-        </div>
-          </div>
-        </motion.article>
-      </div>
-    </motion.div>
-  );
-};
+      )}
+    </div>
+  </div>
+);
 
 export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
   theme = 'classic',
@@ -376,26 +221,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
   const skipVideo = reduceMotion;
 
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  // Which card's shared-element layoutId is armed for the morphing dialog.
-  // Armed on pointerdown/focus (before the click opens the modal) and
-  // cleared shortly after close, once the morph-back has finished — so
-  // layoutId never sits on grid cards during filter animations.
-  const [morphId, setMorphId] = useState<string | null>(null);
-  const morphClearTimer = useRef<number | null>(null);
-  const modalPanelRef = useRef<HTMLDivElement>(null);
   const triggerElRef = useRef<HTMLElement | null>(null);
-
-  const armMorph = useCallback(
-    (project: Project) => {
-      if (reduceMotion) return;
-      if (morphClearTimer.current) {
-        window.clearTimeout(morphClearTimer.current);
-        morphClearTimer.current = null;
-      }
-      setMorphId(project.id);
-    },
-    [reduceMotion]
-  );
 
   const openModal = useCallback((project: Project) => {
     // Remember what had focus so it can be restored when the modal closes
@@ -406,14 +232,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
 
   const closeModal = useCallback(() => {
     setSelectedProject(null);
-    // Keep the layoutId armed until the panel has morphed back into the
-    // card, then disarm so filter animations stay layoutId-free.
-    if (morphClearTimer.current) window.clearTimeout(morphClearTimer.current);
-    morphClearTimer.current = window.setTimeout(
-      () => setMorphId(null),
-      reduceMotion ? 0 : 550
-    );
-  }, [reduceMotion]);
+  }, []);
 
   // Lock body scroll, trap Tab focus inside the dialog, and handle Escape
   // while the modal is open — restoring focus to the trigger on close.
@@ -465,9 +284,9 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
     };
   }, [selectedProject, closeModal]);
 
-  // --- Category cards + compact project grid (carousel removed) ---
-  // No carousel, drag, auto-advance, or wheel handling: the grid is plain
-  // page flow, so scrolling over the cards is always native page scroll.
+  // --- Category cards + card fan deck ---
+  // The fan drags horizontally with momentum but never intercepts the
+  // mouse wheel or vertical touch, so page scroll stays native.
   type ProjectGroup = 'web' | 'android' | 'design';
   const FILTERS: { id: 'all' | ProjectGroup; label: string }[] = [
     { id: 'all', label: 'All' },
@@ -484,6 +303,11 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
       : portfolioConfig.projects.filter((project) => project.group === id)
     ).sort((a, b) => Number(isDeployed(b)) - Number(isDeployed(a)));
   const filteredProjects = projectsFor(activeFilter);
+  // Which fan card is centred; the fan remounts per category (key below),
+  // so this resets with the filter.
+  const [fanIndex, setFanIndex] = useState(0);
+  const fanProject =
+    filteredProjects[Math.min(fanIndex, filteredProjects.length - 1)];
 
   return (
     <section
@@ -523,7 +347,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             </h2>
           </div>
           <p className="text-white/85 max-w-md text-sm md:text-base font-medium">
-            Browse by category, then click any card for the details — or go straight to the repo or Figma file.
+            Browse by category, drag the deck, then click the centre card for the details.
           </p>
         </motion.div>
 
@@ -547,32 +371,47 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                 thumbs={thumbs}
                 isActive={activeFilter === filter.id}
                 reduceMotion={reduceMotion}
-                onSelect={() => setActiveFilter(filter.id)}
+                onSelect={() => { setActiveFilter(filter.id); setFanIndex(0); }}
               />
             );
           })}
         </div>
 
-        {/* Compact project grid for the active category */}
-        <motion.div
-          layout={!reduceMotion}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
-        >
-          <AnimatePresence mode="popLayout">
-            {filteredProjects.map((project, index) => (
-              <ProjectCard
-                key={project.id}
-                project={project}
-                index={index}
-                skipVideo={skipVideo}
-                reduceMotion={reduceMotion}
-                morphArmed={morphId === project.id}
-                onArmMorph={armMorph}
-                onSelect={openModal}
-              />
-            ))}
-          </AnimatePresence>
-        </motion.div>
+        {/* Card fan deck for the active category: drag/swipe or click a
+            side card to centre it, click the centre card (or the detail
+            button below) to open the project dialog. No autoplay, and
+            vertical page scroll stays native. */}
+        <CardFan
+          key={activeFilter}
+          items={filteredProjects.map((project) => ({
+            id: project.id,
+            note: project.title,
+            label: project.title,
+            image: project.image,
+            content: <FanCardContent project={project} />,
+          }))}
+          initialIndex={0}
+          autoplay={false}
+          reducedMotion={reduceMotion}
+          onChange={(index) => setFanIndex(index)}
+          onCenterClick={(index) => openModal(filteredProjects[index])}
+        />
+
+        {fanProject && (
+          <div className="mt-2 flex flex-col items-center gap-3 text-center">
+            <p className="max-w-xl text-sm font-medium text-white/85">
+              <span className="font-black text-white">{fanProject.title}</span>
+              {fanProject.tagline ? ` — ${fanProject.tagline}` : ''}
+            </p>
+            <button
+              type="button"
+              onClick={() => openModal(fanProject)}
+              className="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-[4px] border-2 border-[#00145C] bg-[#CCFF00] text-[#00145C] font-black text-sm hover:bg-white transition-all shadow-[5px_5px_0_#00145C] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[4px_4px_0_#00145C] cursor-pointer"
+            >
+              View details
+            </button>
+          </div>
+        )}
 
         {/* View All on GitHub Banner */}
         <motion.div
@@ -597,11 +436,8 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
 
       </div>
 
-      {/* Morphing project dialog: the panel shares the clicked card's
-          layoutId, so the card itself grows into the dialog and morphs
-          back on close. Backdrop and panel are siblings so the backdrop
-          fade never drags the morphing panel with it. Reduced motion /
-          Lite Mode (or an unarmed open) falls back to a plain fade. */}
+      {/* Project detail dialog (fade/scale in; the fan card itself is
+          transform-driven, so no shared-element morph). */}
       <AnimatePresence>
         {selectedProject && (
           <motion.div
@@ -628,22 +464,10 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
               role="dialog"
               aria-modal="true"
               aria-labelledby="modal-project-title"
-              layoutId={
-                morphId === selectedProject.id && !reduceMotion
-                  ? `project-card-${selectedProject.id}`
-                  : undefined
-              }
-              initial={
-                morphId === selectedProject.id && !reduceMotion
-                  ? false
-                  : { opacity: 0, scale: 0.96, y: 16 }
-              }
+              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, transition: { duration: 0.25 } }}
-              transition={{
-                layout: { type: 'spring', stiffness: 300, damping: 32 },
-                default: { type: 'spring', stiffness: 320, damping: 26 },
-              }}
+              transition={{ type: 'spring', stiffness: 320, damping: 26 }}
               className="pointer-events-auto relative w-full max-w-2xl max-h-[90vh] flex flex-col text-white outline-none"
             >
               <NotchedLayers
