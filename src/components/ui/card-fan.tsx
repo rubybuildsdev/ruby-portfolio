@@ -187,6 +187,11 @@ export function CardFan({
     moved: 0,
     hover: false,
     settled: true,
+    // Card pressed on pointerdown, for click-vs-drag resolution on
+    // pointerup (see onUp: pointer capture retargets the click event
+    // to the stage, so card onClick handlers never fire).
+    downIndex: -1,
+    suppressClickUntil: 0,
   });
   const activeRef = React.useRef(start);
   const reducedRef = React.useRef(reducedMotion);
@@ -338,6 +343,11 @@ export function CardFan({
     };
   }, [autoplay, interval, go, reducedMotion]);
 
+  const activateCard = (i: number) => {
+    if (i === activeRef.current) onCenterClick?.(i, items[i]);
+    else goTo(i);
+  };
+
   /* drag — horizontal only; vertical touch scrolls the page (pan-y) */
   const onDown = (e: React.PointerEvent) => {
     if (e.button !== 0) return;
@@ -347,6 +357,10 @@ export function CardFan({
     s.lastT = performance.now();
     s.dragV = 0;
     s.moved = 0;
+    const cardEl = (e.target as Element).closest?.('[data-fan-index]');
+    s.downIndex = cardEl
+      ? Number((cardEl as HTMLElement).dataset.fanIndex)
+      : -1;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
   };
   const onMove = (e: React.PointerEvent) => {
@@ -362,18 +376,46 @@ export function CardFan({
     s.lastX = e.clientX;
     s.lastT = now;
   };
-  const onUp = () => {
+  const onUp = (e?: React.PointerEvent) => {
     const s = sim.current;
     if (!s.dragging) return;
     s.dragging = false;
     const proj = s.pos + Math.max(-3, Math.min(3, s.dragV * 0.22));
     s.target = Math.round(proj);
     s.vel = s.dragV * 0.6;
+    // Click resolution. setPointerCapture on the stage retargets the
+    // subsequent click event to the stage, so the cards' onClick never
+    // fires — a press-release with no meaningful drag is therefore
+    // resolved here instead: side card centres, centre card activates.
+    // A real drag (moved > 6px) never activates, and a pointercancel
+    // (e.g. the browser taking over for vertical page scroll) calls
+    // onCancel, not this, so scrolling never triggers a card either.
+    if (e && s.moved <= 6 && s.downIndex >= 0) {
+      const upEl = document
+        .elementFromPoint(e.clientX, e.clientY)
+        ?.closest?.('[data-fan-index]');
+      const upIndex = upEl
+        ? Number((upEl as HTMLElement).dataset.fanIndex)
+        : s.downIndex;
+      if (upIndex === s.downIndex) {
+        s.suppressClickUntil = performance.now() + 400;
+        activateCard(s.downIndex);
+      }
+    }
+    s.downIndex = -1;
+  };
+  const onCancel = () => {
+    const s = sim.current;
+    s.downIndex = -1;
+    onUp();
   };
   const onCardClick = (i: number) => {
+    // Fallback only (e.g. assistive tech synthesising a click without
+    // pointer events); pointer clicks are resolved in onUp above and
+    // suppressed here so they cannot double-fire.
     if (sim.current.moved > 6) return;
-    if (i === activeRef.current) onCenterClick?.(i, items[i]);
-    else goTo(i);
+    if (performance.now() < sim.current.suppressClickUntil) return;
+    activateCard(i);
   };
 
   const css = `
@@ -414,7 +456,7 @@ export function CardFan({
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
-        onPointerCancel={onUp}
+        onPointerCancel={onCancel}
         onPointerEnter={() => (sim.current.hover = true)}
         onPointerLeave={() => {
           sim.current.hover = false;
@@ -432,6 +474,7 @@ export function CardFan({
                   cardRefs.current[i] = el;
                 }}
                 className="cf-card"
+                data-fan-index={i}
                 style={{ width: cardW, height: cardH, top: '50%' }}
                 onClick={() => onCardClick(i)}
                 role="button"
