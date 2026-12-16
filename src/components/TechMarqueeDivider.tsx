@@ -1,39 +1,31 @@
 import React from 'react';
 import { coreTechnologies } from '../data/portfolioData';
 import {
-  PhpIcon,
-  JavaScriptIcon,
-  TypeScriptIcon,
-  MySqlIcon,
-  PostgresIcon,
-  NodeJsIcon,
-  GitIcon,
+  NextJsIcon,
   ReactIcon,
+  TypeScriptIcon,
   ThreeJsIcon,
-  TailwindIcon,
-  ViteIcon,
   GeminiIcon,
+  FirebaseIcon,
+  PhpIcon,
+  MySqlIcon,
 } from './Icons';
 import { ToolchainMarquee, type ToolchainItem } from './ui/toolchain-marquee';
 
 const TECH_ICONS: Record<string, React.FC<{ className?: string }>> = {
-  PHP: PhpIcon,
-  JavaScript: JavaScriptIcon,
-  TypeScript: TypeScriptIcon,
-  MySQL: MySqlIcon,
-  PostgreSQL: PostgresIcon,
-  'Node.js': NodeJsIcon,
-  Git: GitIcon,
+  'Next.js': NextJsIcon,
   React: ReactIcon,
+  TypeScript: TypeScriptIcon,
   'Three.js': ThreeJsIcon,
-  Tailwind: TailwindIcon,
-  Vite: ViteIcon,
   'Gemini API': GeminiIcon,
+  Firebase: FirebaseIcon,
+  PHP: PhpIcon,
+  MySQL: MySqlIcon,
 };
 
 const TOOLCHAIN_STACKS: ToolchainItem[][] = [
-  coreTechnologies.slice(0, 6),
-  coreTechnologies.slice(6),
+  coreTechnologies.slice(0, 4),
+  coreTechnologies.slice(4),
 ].map((row) =>
   row.map((tech) => {
     const Icon = TECH_ICONS[tech.name];
@@ -61,10 +53,10 @@ export const TechMarqueeDivider: React.FC = () => {
         </span>
       </div>
 
-      {/* Full-bleed: the marquee runs edge to edge so chips enter and
-          leave at the viewport edges instead of being cut inside the
-          padded container. */}
-      <ToolchainMarquee stacks={TOOLCHAIN_STACKS} duration={24} rows={2} />
+      {/* Full-bleed edge to edge, with a soft fade at both ends (like
+          the CardFan edges) so chips dissolve in and out instead of
+          being cut by a hard line at the screen edge. */}
+      <ToolchainMarquee stacks={TOOLCHAIN_STACKS} duration={18} rows={2} />
     </div>
   );
 };

@@ -33,18 +33,14 @@ export interface CoreTechnology {
 // Icons are attached in ProfileSection; the terminal's grouped view
 // (portfolioConfig.pillars below) intentionally keeps its own labels.
 export const coreTechnologies: CoreTechnology[] = [
-  { name: 'PHP', role: 'Backend & APIs', accent: '#777BB4' },
-  { name: 'JavaScript', role: 'Web & Logic', accent: '#F7DF1E' },
-  { name: 'TypeScript', role: 'Type-Safe Code', accent: '#007ACC' },
-  { name: 'MySQL', role: 'Relational DB', accent: '#00618A' },
-  { name: 'PostgreSQL', role: 'Relational DB', accent: '#336791' },
-  { name: 'Node.js', role: 'Server Runtime', accent: '#539E43' },
-  { name: 'Git', role: 'Version Control', accent: '#F34F29' },
+  { name: 'Next.js', role: 'Full-Stack React Apps', accent: '#000000' },
   { name: 'React', role: 'UI Components', accent: '#61DAFB' },
+  { name: 'TypeScript', role: 'Type-Safe Code', accent: '#007ACC' },
   { name: 'Three.js', role: '3D Graphics', accent: '#000000' },
-  { name: 'Tailwind', role: 'Modern Utility CSS', accent: '#38BDF8' },
-  { name: 'Vite', role: 'Fast Bundler', accent: '#BD34FE' },
   { name: 'Gemini API', role: 'AI Integration', accent: '#5B76EC' },
+  { name: 'Firebase', role: 'Auth & Realtime Data', accent: '#FFCA28' },
+  { name: 'PHP', role: 'Backend & APIs', accent: '#777BB4' },
+  { name: 'MySQL', role: 'Relational DB', accent: '#00618A' },
 ];
 
 export const portfolioConfig = {

@@ -117,3 +117,21 @@ export const ViteIcon: React.FC<{ className?: string }> = ({ className = "w-6 h-
     </svg>
   );
 };
+
+// Next.js (black disc with the white N)
+export const NextJsIcon: React.FC<{ className?: string }> = ({ className = "w-6 h-6" }) => (
+  <svg aria-hidden="true" viewBox="0 0 24 24" className={className}>
+    <circle cx="12" cy="12" r="11" fill="#000000" />
+    <path fill="#ffffff" d="M8.2 17.5v-11h2l5.6 7.9V6.5h2v11h-2L10.2 9.6v7.9h-2z" />
+  </svg>
+);
+
+// Firebase (flame)
+export const FirebaseIcon: React.FC<{ className?: string }> = ({ className = "w-6 h-6" }) => (
+  <svg aria-hidden="true" viewBox="0 0 24 24" className={className}>
+    <path fill="#FFC24B" d="M5.2 20.6 8.6 3.4c.1-.5.8-.6 1.1-.2l3.6 4.9L5.2 20.6z" />
+    <path fill="#FFA712" d="M5.2 20.6l8.1-12.5 2.7 3.7c.2.3.1.8-.2 1L5.2 20.6z" />
+    <path fill="#F6820C" d="M5.2 20.6l10.4-8.8c.3-.3.8-.2 1 .2l1.7 3.4c.2.4 0 .9-.4 1.1l-12.7 4.1z" />
+    <path fill="#FDE068" d="M5.2 20.6l12.7-4.1c.4-.2.9.1 1 .5l.5 2.2c.1.5-.2 1-.7 1.1l-13.5.3z" />
+  </svg>
+);
