@@ -13,6 +13,8 @@ export interface Project {
   video?: string;
   badge?: string;
   highlight?: string;
+  /** Defaults to true. Set false for a card that must not open details. */
+  clickable?: boolean;
 }
 
 export interface Pillar {
@@ -188,6 +190,21 @@ export const portfolioConfig = {
       image: "/images/projects/kampusreserv-cover.webp",
       badge: "COURSEWORK",
       highlight: "Booking Flow: 7 Screens"
+    },
+    {
+      id: "this-portfolio",
+      title: "This Portfolio",
+      category: "PERSONAL PORTFOLIO",
+      group: "web",
+      tagline: "The site you're looking at right now",
+      description: "My personal portfolio, built with React and TypeScript: an interactive hero, a draggable project fan, a terminal playground, and classic/cyber themes. You're already here, so this card doesn't open anything.",
+      tags: ["React", "TypeScript", "Tailwind CSS", "Motion", "Vite"],
+      githubUrl: "https://github.com/rubybuildsdev/ruby-portfolio",
+      demoUrl: "https://rubyporto.vercel.app",
+      image: "/images/projects/this-portfolio-cover.svg",
+      badge: "YOU ARE HERE",
+      highlight: "Interactive Hero, Card Fan & Themes",
+      clickable: false
     }
   ] as Project[],
 

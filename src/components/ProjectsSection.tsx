@@ -191,7 +191,11 @@ const FanCardContent: React.FC<{ project: Project }> = ({ project }) => (
     <div className="absolute inset-0 bg-gradient-to-t from-[#00145C]/95 via-[#00145C]/25 to-transparent" />
     <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
       <CategoryBadge category={project.category} />
-      {isDeployed(project) ? (
+      {project.clickable === false && project.badge ? (
+        <span className="text-[9px] font-extrabold uppercase bg-[#CCFF00] text-[#00145C] px-2 py-0.5 rounded-none border-2 border-[#00145C] shadow-[3px_3px_0_#00145C]">
+          {project.badge}
+        </span>
+      ) : isDeployed(project) ? (
         <DeployedBadge />
       ) : project.badge ? (
         <span className="text-[9px] font-extrabold uppercase bg-[#CCFF00] text-[#00145C] px-2 py-0.5 rounded-none border-2 border-[#00145C] shadow-[3px_3px_0_#00145C]">
@@ -396,13 +400,17 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             note: project.title,
             label: project.title,
             image: project.image,
+            clickable: project.clickable !== false,
             content: <FanCardContent project={project} />,
           }))}
           initialIndex={0}
           autoplay={false}
           reducedMotion={reduceMotion}
           onChange={(index) => setFanIndex(index)}
-          onCenterClick={(index) => openModal(filteredProjects[index])}
+          onCenterClick={(index) => {
+            const project = filteredProjects[index];
+            if (project && project.clickable !== false) openModal(project);
+          }}
         />
 
         {fanProject && (

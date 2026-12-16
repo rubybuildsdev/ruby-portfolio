@@ -25,6 +25,9 @@ export type FanItem = {
   image?: string;
   /** Anything else, rendered inside the card instead of the image. */
   content?: React.ReactNode;
+  /** Defaults to true. A non-clickable centre card never activates;
+      clicking it while it is a side card still centres it. */
+  clickable?: boolean;
 };
 
 export type CardFanProps = {
@@ -348,8 +351,11 @@ export function CardFan({
   }, [autoplay, interval, go, reducedMotion]);
 
   const activateCard = (i: number) => {
-    if (i === activeRef.current) onCenterClick?.(i, items[i]);
-    else goTo(i);
+    if (i === activeRef.current) {
+      if (items[i]?.clickable !== false) onCenterClick?.(i, items[i]);
+    } else {
+      goTo(i);
+    }
   };
 
   /* drag — horizontal only; vertical touch scrolls the page (pan-y) */
@@ -447,7 +453,11 @@ export function CardFan({
         } else if (e.key === 'ArrowLeft') {
           e.preventDefault();
           go(-1);
-        } else if (e.key === 'Enter' && items[activeRef.current]) {
+        } else if (
+          e.key === 'Enter' &&
+          items[activeRef.current] &&
+          items[activeRef.current].clickable !== false
+        ) {
           onCenterClick?.(activeRef.current, items[activeRef.current]);
         }
       }}
@@ -471,6 +481,8 @@ export function CardFan({
           {items.map((it, i) => {
             const slot = Math.round(wrap(i - active));
             const front = narrow ? slot === 0 : Math.abs(slot) <= 1;
+            const isCentre = i === active;
+            const isNonClickableCentre = isCentre && it.clickable === false;
             return (
               <div
                 key={it.id}
@@ -479,13 +491,20 @@ export function CardFan({
                 }}
                 className="cf-card"
                 data-fan-index={i}
-                style={{ width: cardW, height: cardH, top: '50%' }}
+                style={{
+                  width: cardW,
+                  height: cardH,
+                  top: '50%',
+                  cursor: isNonClickableCentre ? 'default' : undefined,
+                }}
                 onClick={() => onCardClick(i)}
-                role="button"
+                role={isNonClickableCentre ? 'img' : 'button'}
                 aria-label={
-                  i === active
-                    ? `Open details for ${it.label ?? it.note}`
-                    : `Bring ${it.label ?? it.note} to the centre`
+                  isNonClickableCentre
+                    ? `${it.label ?? it.note} — you are here`
+                    : isCentre
+                      ? `Open details for ${it.label ?? it.note}`
+                      : `Bring ${it.label ?? it.note} to the centre`
                 }
                 aria-current={i === active ? 'true' : undefined}
               >
