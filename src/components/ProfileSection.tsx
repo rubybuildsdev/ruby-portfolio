@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { portfolioConfig } from '../data/portfolioData';
+import { portfolioConfig, coreTechnologies } from '../data/portfolioData';
 import {
   PhpIcon,
   JavaScriptIcon,
@@ -27,20 +27,25 @@ interface TechItem {
   accent: string;
 }
 
-const CORE_TECHNOLOGIES: TechItem[] = [
-  { name: 'PHP', role: 'Backend & APIs', Icon: PhpIcon, accent: '#777BB4' },
-  { name: 'JavaScript', role: 'Web & Logic', Icon: JavaScriptIcon, accent: '#F7DF1E' },
-  { name: 'TypeScript', role: 'Type-Safe Code', Icon: TypeScriptIcon, accent: '#007ACC' },
-  { name: 'MySQL', role: 'Relational DB', Icon: MySqlIcon, accent: '#00618A' },
-  { name: 'PostgreSQL', role: 'Relational DB', Icon: PostgresIcon, accent: '#336791' },
-  { name: 'Node.js', role: 'Server Runtime', Icon: NodeJsIcon, accent: '#539E43' },
-  { name: 'Git', role: 'Version Control', Icon: GitIcon, accent: '#F34F29' },
-  { name: 'React', role: 'UI Components', Icon: ReactIcon, accent: '#61DAFB' },
-  { name: 'Three.js', role: '3D Graphics', Icon: ThreeJsIcon, accent: '#000000' },
-  { name: 'Tailwind', role: 'Modern Utility CSS', Icon: TailwindIcon, accent: '#38BDF8' },
-  { name: 'Vite', role: 'Fast Bundler', Icon: ViteIcon, accent: '#BD34FE' },
-  { name: 'Gemini API', role: 'AI Integration', Icon: GeminiIcon, accent: '#5B76EC' },
-];
+const TECH_ICONS: Record<string, React.FC<{ className?: string }>> = {
+  PHP: PhpIcon,
+  JavaScript: JavaScriptIcon,
+  TypeScript: TypeScriptIcon,
+  MySQL: MySqlIcon,
+  PostgreSQL: PostgresIcon,
+  'Node.js': NodeJsIcon,
+  Git: GitIcon,
+  React: ReactIcon,
+  'Three.js': ThreeJsIcon,
+  Tailwind: TailwindIcon,
+  Vite: ViteIcon,
+  'Gemini API': GeminiIcon,
+};
+
+const CORE_TECHNOLOGIES: TechItem[] = coreTechnologies.map((tech) => ({
+  ...tech,
+  Icon: TECH_ICONS[tech.name],
+}));
 
 const TOOLCHAIN_STACKS: ToolchainItem[][] = [
   CORE_TECHNOLOGIES.slice(0, 6),

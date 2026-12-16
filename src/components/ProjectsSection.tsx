@@ -266,10 +266,16 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
         if (focusable.length === 0) return;
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
+        // Focus starts on the panel itself (tabIndex -1, not in the
+        // focusable list), so wrap from there too — otherwise a first
+        // Shift+Tab would escape behind the modal.
+        const onPanel =
+          document.activeElement === modalPanelRef.current ||
+          !modalPanelRef.current?.contains(document.activeElement);
+        if (e.shiftKey && (document.activeElement === first || onPanel)) {
           e.preventDefault();
           last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
+        } else if (!e.shiftKey && (document.activeElement === last || onPanel)) {
           e.preventDefault();
           first.focus();
         }
