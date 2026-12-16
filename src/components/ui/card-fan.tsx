@@ -228,15 +228,19 @@ export function CardFan({
     (o: number) => {
       const a = Math.abs(o);
       const s = Math.sign(o);
-      const k1 = cardW * (narrow ? 0.82 : 0.94);
-      const k2 = cardW * (narrow ? 0.4 : 0.58);
+      // Slightly tighter than the source component so the outer cards
+      // stay closer to the stage; combined with the fan root being
+      // overflow-visible they bleed into the section background
+      // instead of being cut off at the container edge.
+      const k1 = cardW * (narrow ? 0.78 : 0.9);
+      const k2 = cardW * (narrow ? 0.34 : 0.48);
       const x = s * (a <= 1 ? a * k1 : k1 + (a - 1) * k2);
       const y = Math.pow(a, 1.35) * cardW * 0.07;
       const rot = s * Math.min(a, 2.6) * 7.5;
       const scale = 1 - Math.min(a, 3) * 0.085;
       const blur = Math.max(0, a - 1.05) * 3.2;
       const gray = Math.max(0, Math.min(1, (a - 1.08) * 1.25));
-      const op = a > 2.6 ? Math.max(0, 1 - (a - 2.6) * 1.6) : 1;
+      const op = a > 2.55 ? Math.max(0, 1 - (a - 2.55) * 1.5) : 1;
       return { x, y, rot, scale, blur, gray, op, z: 100 - Math.round(a * 10) };
     },
     [cardW, narrow]
@@ -368,7 +372,7 @@ export function CardFan({
     if (!s.dragging) return;
     const now = performance.now();
     const dx = e.clientX - s.lastX;
-    const k = 1 / (cardW * 0.94);
+    const k = 1 / (cardW * (narrow ? 0.78 : 0.9));
     s.pos -= dx * k;
     s.moved += Math.abs(dx);
     const v = (-dx * k) / Math.max(0.001, (now - s.lastT) / 1000);
@@ -430,7 +434,7 @@ export function CardFan({
 
   return (
     <div
-      className={cn(sc, 'relative w-full select-none overflow-hidden', className)}
+      className={cn(sc, 'relative w-full select-none overflow-visible', className)}
       style={style}
       role="region"
       aria-roledescription="carousel"

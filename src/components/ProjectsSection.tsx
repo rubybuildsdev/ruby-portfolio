@@ -313,7 +313,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
   return (
     <section
       id="projects"
-      className={`text-white pt-20 pb-8 md:pt-24 md:pb-10 px-6 md:px-10 relative z-20 w-full transition-colors duration-500 overflow-hidden scroll-mt-20 md:scroll-mt-24 ${
+      className={`text-white pt-20 pb-8 md:pt-24 md:pb-10 px-6 md:px-10 relative z-20 w-full transition-colors duration-500 overflow-x-clip scroll-mt-20 md:scroll-mt-24 ${
         theme === 'cyber' ? 'bg-[#08090E]' : 'bg-[#0038FF]'
       }`}
     >
@@ -379,9 +379,12 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
         </div>
 
         {/* Card fan deck for the active category: drag/swipe or click a
-            side card to centre it, click the centre card (or the detail
-            button below) to open the project dialog. No autoplay, and
-            vertical page scroll stays native. */}
+            side card to centre it, click the centre card to open the
+            project dialog. No autoplay, and vertical page scroll stays
+            native. The fan itself is overflow-visible so the outer
+            cards bleed into the section background instead of being
+            cut at the container edge; the section clips horizontally
+            so the page never scrolls sideways. */}
         <CardFan
           key={activeFilter}
           items={filteredProjects.map((project) => ({
@@ -399,18 +402,11 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
         />
 
         {fanProject && (
-          <div className="mt-2 flex flex-col items-center gap-3 text-center">
-            <p className="max-w-xl text-sm font-medium text-white/85">
+          <div className="mt-2 text-center">
+            <p className="mx-auto max-w-xl text-sm font-medium text-white/85">
               <span className="font-black text-white">{fanProject.title}</span>
               {fanProject.tagline ? ` — ${fanProject.tagline}` : ''}
             </p>
-            <button
-              type="button"
-              onClick={() => openModal(fanProject)}
-              className="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-[4px] border-2 border-[#00145C] bg-[#CCFF00] text-[#00145C] font-black text-sm hover:bg-white transition-all shadow-[5px_5px_0_#00145C] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[4px_4px_0_#00145C] cursor-pointer"
-            >
-              View details
-            </button>
           </div>
         )}
 
