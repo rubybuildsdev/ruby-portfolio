@@ -358,29 +358,29 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     >
       <KineticGrid disabled={isOptimized} />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col items-center px-4 pt-8 sm:px-6 lg:block lg:h-[min(880px,calc(100svh-64px))] lg:min-h-[680px] lg:px-10 lg:pt-0">
+      <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col items-center px-4 pt-8 sm:px-6 lg:block lg:h-[min(920px,calc(100svh-64px))] lg:min-h-[720px] lg:px-14 lg:pt-0">
         {/* CODE / LEARN / REPEAT — top-left on desktop */}
         <div
           aria-hidden="true"
-          className="relative z-20 self-start font-black uppercase leading-[0.95] tracking-tight lg:absolute lg:left-10 lg:top-[21%]"
+          className="relative z-20 self-start font-black uppercase leading-[0.95] tracking-tight lg:absolute lg:left-14 lg:top-[25%] xl:left-20"
         >
-          <div className="text-4xl text-white sm:text-5xl lg:text-6xl xl:text-7xl" style={wordStyle}>
+          <div className="text-4xl text-white sm:text-5xl lg:text-5xl xl:text-6xl" style={wordStyle}>
             CODE
           </div>
-          <div className="text-4xl text-[#CCFF00] sm:text-5xl lg:text-6xl xl:text-7xl" style={wordStyle}>
+          <div className="text-4xl text-[#CCFF00] sm:text-5xl lg:text-5xl xl:text-6xl" style={wordStyle}>
             LEARN
           </div>
-          <div className="text-4xl text-white sm:text-5xl lg:text-6xl xl:text-7xl" style={wordStyle}>
+          <div className="text-4xl text-white sm:text-5xl lg:text-5xl xl:text-6xl" style={wordStyle}>
             REPEAT
           </div>
         </div>
 
         {/* Giant RUBY behind the avatar */}
         <h1
-          className="relative z-0 mt-2 select-none text-center font-black uppercase leading-[0.82] tracking-tighter text-white lg:absolute lg:inset-x-0 lg:top-[9%] lg:mt-0"
+          className="relative z-0 mt-2 select-none text-center font-black uppercase leading-[0.82] tracking-tighter text-white lg:absolute lg:inset-x-0 lg:top-[14%] lg:mt-0"
           style={{
             fontFamily: '"Arial Black", Impact, sans-serif',
-            fontSize: 'clamp(5.5rem, 23vw, 21rem)',
+            fontSize: 'clamp(4.5rem, 19vw, 17rem)',
             WebkitTextStroke: '3px #00145C',
             textShadow: '8px 8px 0 #00145C',
           }}
@@ -393,7 +393,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.25 }}
-          className="relative z-40 order-first mb-2 lg:mb-0 flex max-w-[calc(100vw-2rem)] items-center gap-2 border-2 border-white bg-[#00145C] px-4 py-2.5 shadow-[6px_6px_0_#CCFF00] sm:px-5 sm:py-3 lg:absolute lg:top-6 lg:inset-x-0 lg:mx-auto lg:w-fit lg:mt-0"
+          className="relative z-40 order-first mb-4 lg:mb-0 flex max-w-[calc(100vw-2rem)] items-center gap-2 border-2 border-white bg-[#00145C] px-4 py-2.5 shadow-[6px_6px_0_#CCFF00] sm:px-5 sm:py-3 lg:absolute lg:top-8 lg:inset-x-0 lg:mx-auto lg:w-fit lg:mt-0"
         >
           <span aria-hidden="true" className="font-mono text-sm font-black text-[#CCFF00]">
             &gt;
@@ -404,7 +404,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
         {/* Avatar cutout, grounded at the hero base, leaning to cursor */}
         <motion.div
-          className="relative z-10 -mt-[16vw] w-[min(78vw,360px)] sm:-mt-24 lg:absolute lg:bottom-0 lg:left-[calc(50%-min(19vw,270px))] lg:mt-0 lg:w-[min(38vw,540px)]"
+          className="relative z-10 -mt-[12vw] w-[min(68vw,300px)] sm:-mt-20 lg:absolute lg:bottom-0 lg:left-[calc(50%-min(15vw,210px))] lg:mt-0 lg:w-[min(30vw,420px)]"
           style={
             tiltDisabled
               ? { transformOrigin: '50% 100%' }
@@ -426,7 +426,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </motion.div>
 
         {/* Bio — bottom-left on desktop, below badge on mobile */}
-        <div className="relative z-20 mt-8 w-full max-w-md self-start pb-2 lg:absolute lg:bottom-[15%] lg:left-10 lg:mt-0 lg:max-w-[340px] lg:pb-0">
+        <div className="relative z-20 mt-8 w-full max-w-md self-start pb-2 lg:absolute lg:bottom-[12%] lg:left-14 lg:mt-0 lg:max-w-[360px] xl:left-20 lg:pb-0">
           <p className="text-xl font-black leading-snug text-white sm:text-2xl">
             I&rsquo;m Ruby, from Indonesia.
           </p>
@@ -436,7 +436,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </div>
 
         {/* Stat cards — right on desktop, row on mobile */}
-        <div className="relative z-20 mt-6 flex w-full max-w-md gap-3 self-start pb-10 sm:gap-4 lg:absolute lg:bottom-[17%] lg:right-10 lg:mt-0 lg:w-auto lg:flex-col lg:pb-0">
+        <div className="relative z-20 mt-6 flex w-full max-w-md gap-3 self-start pb-10 sm:gap-4 lg:absolute lg:bottom-[13%] lg:right-14 xl:right-20 lg:mt-0 lg:w-auto lg:flex-col lg:pb-0">
           <div className="flex flex-1 items-center gap-3 border-[3px] border-[#00145C] bg-white px-4 py-3 shadow-[6px_6px_0_#00145C] lg:flex-none lg:px-5">
             <span className="text-4xl font-black leading-none text-[#00145C]">{deployedProjects}</span>
             <span className="font-mono text-sm font-black uppercase tracking-wide text-[#00145C]">
