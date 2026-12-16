@@ -222,6 +222,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
 
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const triggerElRef = useRef<HTMLElement | null>(null);
+  const modalPanelRef = useRef<HTMLDivElement | null>(null);
 
   const openModal = useCallback((project: Project) => {
     // Remember what had focus so it can be restored when the modal closes
