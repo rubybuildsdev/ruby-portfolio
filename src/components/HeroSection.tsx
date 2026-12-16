@@ -39,8 +39,9 @@ const HERO_BADGE_PHRASES = [
 
 // Kinetic Grid hero background (own implementation, inspired by the Satori UI
 // concept on 21st.dev — no 21st source/credits used). A canvas grid whose
-// lines bend very gently toward the pointer (wide radius, small pull,
-// no lime nodes) and ripple softly on click. This is the ONLY hero grid:
+// lines bend strongly toward the pointer (the "jaring" web effect Ruby
+// likes) with small lime nodes glowing at intersections near the pointer,
+// and ripple on click. This is the ONLY hero grid:
 // the old CSS .bg-grid-pattern layer in App.tsx was removed because the
 // two misaligned grids (64px CSS + 48px canvas) looked duplicated. The canvas itself is
 // pointer-events-none and listens on window, so hero text, buttons and the
@@ -63,7 +64,7 @@ const KineticGrid: React.FC<{ theme?: 'classic' | 'cyber'; disabled?: boolean }>
     if (!ctx) return;
 
     const SPACING = 48;
-    const RADIUS = 340;
+    const RADIUS = 190;
     let width = 0;
     let height = 0;
     let raf: number | null = null;
@@ -95,9 +96,8 @@ const KineticGrid: React.FC<{ theme?: 'classic' | 'cyber'; disabled?: boolean }>
         const vy = pointerY - y;
         const dist = Math.hypot(vx, vy);
         if (dist < RADIUS && dist > 0.001) {
-          const t = 1 - dist / RADIUS;
-          const falloff = t * t * (3 - 2 * t); // smoothstep, no pinch point
-          const pull = falloff * 8 * strength;
+          const falloff = (1 - dist / RADIUS) ** 2;
+          const pull = falloff * 26 * strength;
           dx += (vx / dist) * pull;
           dy += (vy / dist) * pull;
           glow = Math.max(glow, falloff * strength);
@@ -111,7 +111,7 @@ const KineticGrid: React.FC<{ theme?: 'classic' | 'cyber'; disabled?: boolean }>
         const dist = Math.hypot(vx, vy);
         const band = Math.abs(dist - ringRadius);
         if (band < 70 && dist > 0.001) {
-          const amp = (1 - band / 70) * Math.max(0, 1 - age / 1.1) * 6;
+          const amp = (1 - band / 70) * Math.max(0, 1 - age / 1.1) * 16;
           dx += (vx / dist) * amp;
           dy += (vy / dist) * amp;
           glow = Math.max(glow, (1 - band / 70) * Math.max(0, 1 - age / 1.1));
@@ -148,6 +148,20 @@ const KineticGrid: React.FC<{ theme?: 'classic' | 'cyber'; disabled?: boolean }>
         ctx.strokeStyle = lineBase;
         ctx.lineWidth = 1;
         ctx.stroke();
+      }
+      // Lime nodes near the pointer / ripple ring — the brutalist accent.
+      if (strength > 0.01 || ripples.length > 0) {
+        for (let c = 0; c < cols; c++) {
+          for (let r = 0; r < rows; r++) {
+            const [px, py, glow] = displace(c * SPACING, r * SPACING, now);
+            if (glow > 0.12) {
+              ctx.beginPath();
+              ctx.arc(px, py, 1.6 + glow * 2.2, 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(204,255,0,${(glow * 0.85).toFixed(3)})`;
+              ctx.fill();
+            }
+          }
+        }
       }
     };
 
