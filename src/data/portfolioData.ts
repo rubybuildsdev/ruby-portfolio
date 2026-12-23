@@ -192,6 +192,20 @@ export const portfolioConfig = {
       highlight: "Booking Flow: 7 Screens"
     },
     {
+      id: "mcu-timeline",
+      title: "MCU Timeline",
+      category: "INTERACTIVE 3D TRACKER",
+      group: "web",
+      tagline: "Fan-Made MCU Marathon Tracker on a Yggdrasil Map",
+      description: "A fan-made tracker for my MCU marathon: 90 titles laid out on a horizontal Yggdrasil map in 3D, with the Earth-616 trunk, branching universes, and watch progress saved in the browser. Not affiliated with Marvel.",
+      tags: ["React", "TypeScript", "Three.js", "Tailwind CSS", "PWA"],
+      githubUrl: "https://github.com/rubybuildsdev/mcu-timeline",
+      demoUrl: "https://marvel-timelines.vercel.app",
+      image: "/images/projects/mcu-timeline-cover.svg",
+      badge: "FAN PROJECT",
+      highlight: "90 Titles, Yggdrasil Map & Progress Tracking"
+    },
+    {
       id: "this-portfolio",
       title: "This Portfolio",
       category: "PERSONAL PORTFOLIO",

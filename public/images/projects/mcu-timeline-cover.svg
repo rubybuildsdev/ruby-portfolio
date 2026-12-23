@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+  <title id="title">MCU Timeline</title>
+  <desc id="desc">Abstract branching timeline tree with poster-shaped nodes, in navy, blue, and lime.</desc>
+  <defs>
+    <pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse">
+      <path d="M80 0H0V80" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="1000" fill="#070b1c"/>
+  <rect width="1600" height="1000" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1600" height="18" fill="#ccff00"/>
+
+  <!-- universe branches -->
+  <g fill="none" stroke-linecap="square">
+    <path d="M120 620 C 420 620, 520 300, 850 300 S 1280 210, 1460 210" stroke="#3d7bff" stroke-width="10"/>
+    <path d="M120 620 C 460 620, 620 470, 950 470 S 1300 430, 1460 430" stroke="#ffffff" stroke-opacity="0.55" stroke-width="7"/>
+    <path d="M120 620 C 480 620, 640 800, 980 800 S 1310 760, 1460 760" stroke="#3d7bff" stroke-opacity="0.7" stroke-width="8"/>
+    <path d="M620 560 C 800 500, 900 330, 1180 300" stroke="#ccff00" stroke-opacity="0.75" stroke-width="6"/>
+    <path d="M760 660 C 940 720, 1040 850, 1280 850" stroke="#ffffff" stroke-opacity="0.35" stroke-width="6"/>
+  </g>
+  <!-- sacred trunk -->
+  <path d="M80 620 H1520" stroke="#ccff00" stroke-width="16"/>
+  <path d="M80 620 H1520" stroke="#00145c" stroke-width="4" stroke-dasharray="26 18"/>
+
+  <!-- abstract poster nodes on the trunk -->
+  <g stroke="#00145c" stroke-width="7">
+    <rect x="210" y="500" width="104" height="150" fill="#0038ff"/>
+    <rect x="430" y="500" width="104" height="150" fill="#ffffff"/>
+    <rect x="650" y="500" width="104" height="150" fill="#ccff00"/>
+    <rect x="870" y="500" width="104" height="150" fill="#0038ff"/>
+    <rect x="1090" y="500" width="104" height="150" fill="#ffffff"/>
+  </g>
+  <g fill="#00145c">
+    <rect x="232" y="528" width="60" height="14"/>
+    <rect x="232" y="556" width="44" height="14"/>
+    <rect x="452" y="528" width="60" height="14"/>
+    <rect x="452" y="556" width="44" height="14"/>
+    <rect x="672" y="528" width="60" height="14"/>
+    <rect x="672" y="556" width="44" height="14"/>
+    <rect x="892" y="528" width="60" height="14"/>
+    <rect x="892" y="556" width="44" height="14"/>
+    <rect x="1112" y="528" width="60" height="14"/>
+    <rect x="1112" y="556" width="44" height="14"/>
+  </g>
+  <!-- watched checks -->
+  <g fill="none" stroke="#00145c" stroke-width="11" stroke-linecap="square">
+    <path d="M238 606 l18 18 l34 -40"/>
+    <path d="M678 606 l18 18 l34 -40"/>
+    <path d="M1118 606 l18 18 l34 -40"/>
+  </g>
+  <!-- branch nodes -->
+  <g fill="#ccff00" stroke="#00145c" stroke-width="5">
+    <circle cx="850" cy="300" r="17"/>
+    <circle cx="1180" cy="300" r="13"/>
+    <circle cx="950" cy="470" r="14"/>
+    <circle cx="980" cy="800" r="15"/>
+    <circle cx="1280" cy="850" r="12"/>
+    <circle cx="1460" cy="210" r="13"/>
+    <circle cx="1460" cy="760" r="13"/>
+  </g>
+  <!-- crown at the end of time -->
+  <g transform="translate(1370 96)">
+    <circle cx="0" cy="0" r="58" fill="none" stroke="#ccff00" stroke-width="9"/>
+    <circle cx="0" cy="0" r="16" fill="#ffffff"/>
+    <path d="M-58 0 H-96 M58 0 H96 M0 -58 V-82" stroke="#ccff00" stroke-width="9"/>
+  </g>
+
+  <text x="84" y="168" font-family="Arial Black, Arial, sans-serif" font-size="118" font-weight="900" letter-spacing="-3" fill="#ffffff">MCU</text>
+  <text x="84" y="282" font-family="Arial Black, Arial, sans-serif" font-size="118" font-weight="900" letter-spacing="-3" fill="#ccff00">TIMELINE</text>
+  <g transform="translate(88 330)">
+    <rect x="12" y="12" width="560" height="76" fill="#ccff00"/>
+    <rect width="560" height="76" fill="#00145c" stroke="#ffffff" stroke-width="5"/>
+    <text x="280" y="52" text-anchor="middle" font-family="Consolas, monospace" font-size="34" font-weight="700" fill="#ffffff">90 TITLES · FAN-MADE TRACKER</text>
+  </g>
+  <text x="88" y="930" font-family="Consolas, monospace" font-size="36" font-weight="700" fill="#ffffff" fill-opacity="0.85">marvel-timelines.vercel.app</text>
+</svg>
