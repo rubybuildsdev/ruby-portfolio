@@ -299,6 +299,215 @@ const HeroBadgeText: React.FC<{ phrases: string[]; disabled?: boolean }> = ({
 // hero (rendered by App right after this section). Colours come from
 // the theme tokens in index.css: electric blue in classic, dark navy
 // in cyber — the grid, lime nodes and white RUBY stay alive in both.
+// Cartoon Ruby hero character (approved demo, 2026-12-24): the cartoon is
+// the default character, its pupils follow the cursor across the hero and
+// it blinks; hovering the character reveals the real photo only in a small
+// soft feathered spot around the pointer, with a fading trail (~1.5s) so
+// swept areas do not vanish instantly. No ring marker. All per-frame work
+// writes styles through refs — React never re-renders on pointer move.
+// Reduced motion / Lite Mode: still pupils, no blink, single soft reveal
+// spot without the trail.
+const PUPIL_CENTERS = [
+  { left: '50.82%', top: '31.99%' },
+  { left: '67.99%', top: '31.89%' },
+];
+
+const CartoonAvatar: React.FC<{ disabled?: boolean }> = ({ disabled = false }) => {
+  const reduceMotion = useReducedMotion();
+  const still = disabled || !!reduceMotion;
+  const charRef = useRef<HTMLDivElement | null>(null);
+  const photoRef = useRef<HTMLImageElement | null>(null);
+  const pupilRefs = useRef<(HTMLSpanElement | null)[]>([]);
+
+  useEffect(() => {
+    const char = charRef.current;
+    const photo = photoRef.current;
+    if (!char || !photo) return;
+    const section = char.closest('section');
+    if (!section) return;
+
+    let raf: number | null = null;
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
+    let blink = 1;
+    let nextBlink = performance.now() + 2600;
+    let blinkUntil = 0;
+    const points: { x: number; y: number; born: number }[] = [];
+
+    const applyMask = (now: number) => {
+      const rect = char.getBoundingClientRect();
+      const radius = Math.max(26, rect.width * 0.1);
+      if (still) {
+        const p = points[points.length - 1];
+        if (!p) {
+          photo.style.opacity = '0';
+          return;
+        }
+        const mask = `radial-gradient(circle ${radius}px at ${p.x}px ${p.y}px, black 55%, transparent 100%)`;
+        photo.style.webkitMaskImage = mask;
+        photo.style.maskImage = mask;
+        photo.style.opacity = '1';
+        return;
+      }
+      for (let i = points.length - 1; i >= 0; i--) {
+        if (now - points[i].born > 1500) points.splice(i, 1);
+      }
+      if (points.length === 0) {
+        photo.style.opacity = '0';
+        return;
+      }
+      const mask = points
+        .map((p) => {
+          const life = Math.max(0, 1 - (now - p.born) / 1500);
+          return `radial-gradient(circle ${radius}px at ${p.x}px ${p.y}px, rgba(0,0,0,${life.toFixed(3)}) 55%, transparent 100%)`;
+        })
+        .join(',');
+      photo.style.webkitMaskImage = mask;
+      photo.style.maskImage = mask;
+      photo.style.opacity = '1';
+    };
+
+    const frame = (now: number) => {
+      raf = null;
+      currentX += (targetX - currentX) * 0.12;
+      currentY += (targetY - currentY) * 0.12;
+      if (!still) {
+        if (now >= nextBlink) {
+          blinkUntil = now + 130;
+          nextBlink = now + 2600 + Math.random() * 2200;
+        }
+        blink = now < blinkUntil ? 0.08 : 1;
+      }
+      const rect = char.getBoundingClientRect();
+      const moveX = currentX * rect.width * 0.022;
+      const moveY = Math.max(-1, Math.min(1, currentY)) * rect.height * 0.012;
+      pupilRefs.current.forEach((pupil) => {
+        if (pupil) {
+          pupil.style.transform = `translate(calc(-50% + ${moveX.toFixed(2)}px), calc(-50% + ${moveY.toFixed(2)}px)) scaleY(${blink})`;
+        }
+      });
+      applyMask(now);
+      const settled =
+        Math.abs(targetX - currentX) < 0.002 &&
+        Math.abs(targetY - currentY) < 0.002 &&
+        points.length === 0 &&
+        blink === 1;
+      if (!settled && !document.hidden) {
+        raf = requestAnimationFrame(frame);
+      }
+    };
+
+    const start = () => {
+      if (raf === null && !document.hidden) raf = requestAnimationFrame(frame);
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      const sectionRect = section.getBoundingClientRect();
+      if (sectionRect.width > 0) {
+        targetX = Math.max(-1, Math.min(1, ((e.clientX - sectionRect.left) / sectionRect.width) * 2 - 1));
+        targetY = Math.max(-1, Math.min(1, ((e.clientY - sectionRect.top) / sectionRect.height) * 2 - 1));
+      }
+      const rect = char.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      if (x >= 0 && x <= rect.width && y >= 0 && y <= rect.height) {
+        points.push({ x, y, born: performance.now() });
+        if (points.length > 80) points.splice(0, points.length - 80);
+      }
+      start();
+    };
+
+    const onPointerLeave = () => {
+      targetX = 0;
+      targetY = 0;
+      if (still) points.length = 0;
+      start();
+    };
+
+    const onVisibility = () => {
+      if (document.hidden && raf !== null) {
+        cancelAnimationFrame(raf);
+        raf = null;
+      } else {
+        start();
+      }
+    };
+
+    // Wake the loop for blinks even when the pointer is idle.
+    let blinkTimer: ReturnType<typeof setTimeout> | null = null;
+    const scheduleBlink = () => {
+      if (still) return;
+      blinkTimer = setTimeout(() => {
+        start();
+        scheduleBlink();
+      }, 2800 + Math.random() * 2200);
+    };
+    scheduleBlink();
+
+    section.addEventListener('pointermove', onPointerMove, { passive: true });
+    section.addEventListener('pointerleave', onPointerLeave);
+    document.addEventListener('visibilitychange', onVisibility);
+    start();
+
+    return () => {
+      if (raf !== null) cancelAnimationFrame(raf);
+      if (blinkTimer !== null) clearTimeout(blinkTimer);
+      section.removeEventListener('pointermove', onPointerMove);
+      section.removeEventListener('pointerleave', onPointerLeave);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [still]);
+
+  return (
+    <div ref={charRef} className="relative" style={{ touchAction: 'pan-y' }}>
+      <img
+        src="/images/profile/avatar-cartoon.webp"
+        alt="Ruby"
+        width={900}
+        height={1150}
+        className="block h-auto w-full select-none"
+        loading="eager"
+        decoding="async"
+        fetchPriority="high"
+        draggable={false}
+      />
+      {PUPIL_CENTERS.map((center, i) => (
+        <span
+          key={center.left}
+          ref={(el) => {
+            pupilRefs.current[i] = el;
+          }}
+          aria-hidden="true"
+          className="pointer-events-none absolute rounded-full bg-[#111111]"
+          style={{
+            left: center.left,
+            top: center.top,
+            width: '7.2%',
+            aspectRatio: '0.82',
+            transform: 'translate(-50%, -50%)',
+          }}
+        >
+          <span className="absolute left-[22%] top-[16%] h-[26%] w-[30%] rounded-full bg-white" />
+        </span>
+      ))}
+      <img
+        ref={photoRef}
+        src="/images/profile/avatar-hero.webp"
+        alt=""
+        aria-hidden="true"
+        width={1470}
+        height={1933}
+        className="pointer-events-none absolute inset-0 h-full w-full select-none object-contain object-bottom opacity-0"
+        loading="eager"
+        decoding="async"
+        draggable={false}
+      />
+    </div>
+  );
+};
+
 export const HeroSection: React.FC<HeroSectionProps> = ({
   isOptimized = false,
 }) => {
@@ -393,18 +602,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               : { x: smoothX, transformOrigin: '50% 100%', willChange: 'transform' }
           }
         >
-          <img
-            src="/images/profile/avatar-hero.webp"
-            onError={(e) => { e.currentTarget.src = '/images/profile/avatar-cutout.svg'; }}
-            alt="Ruby"
-            width={1470}
-            height={1933}
-            className="block h-auto w-full"
-            loading="eager"
-            decoding="async"
-            fetchPriority="high"
-            draggable={false}
-          />
+          <CartoonAvatar disabled={isOptimized} />
         </motion.div>
 
         {/* Bio — mid-left on desktop, below avatar on mobile */}
