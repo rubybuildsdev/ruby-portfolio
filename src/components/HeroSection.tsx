@@ -307,9 +307,23 @@ const HeroBadgeText: React.FC<{ phrases: string[]; disabled?: boolean }> = ({
 // writes styles through refs — React never re-renders on pointer move.
 // Reduced motion / Lite Mode: still pupils, no blink, single soft reveal
 // spot without the trail.
-const PUPIL_CENTERS = [
-  { left: '50.82%', top: '31.99%' },
-  { left: '67.99%', top: '31.89%' },
+const PUPILS = [
+  {
+    src: '/images/profile/pupil-left.webp',
+    left: '50.79%',
+    top: '32.18%',
+    width: '5.39%',
+    clip:
+      'polygon(45.25% 31.49%, 47.62% 30.01%, 51.9% 29.45%, 55.07% 30.38%, 56.42% 32.11%, 54.36% 34.1%, 50.63% 34.97%, 47.15% 34.1%, 45.8% 32.73%)',
+  },
+  {
+    src: '/images/profile/pupil-right.webp',
+    left: '68.07%',
+    top: '31.93%',
+    width: '4.91%',
+    clip:
+      'polygon(63.47% 32.11%, 65.77% 30.19%, 69.49% 29.45%, 72.74% 30.13%, 74.33% 31.49%, 72.19% 33.79%, 68.07% 34.59%, 65.06% 33.79%)',
+  },
 ];
 
 const CartoonAvatar: React.FC<{ disabled?: boolean }> = ({ disabled = false }) => {
@@ -317,7 +331,7 @@ const CartoonAvatar: React.FC<{ disabled?: boolean }> = ({ disabled = false }) =
   const still = disabled || !!reduceMotion;
   const charRef = useRef<HTMLDivElement | null>(null);
   const photoRef = useRef<HTMLImageElement | null>(null);
-  const pupilRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const pupilRefs = useRef<(HTMLImageElement | null)[]>([]);
 
   useEffect(() => {
     const char = charRef.current;
@@ -463,7 +477,7 @@ const CartoonAvatar: React.FC<{ disabled?: boolean }> = ({ disabled = false }) =
   return (
     <div ref={charRef} className="relative" style={{ touchAction: 'pan-y' }}>
       <img
-        src="/images/profile/avatar-cartoon.webp"
+        src="/images/profile/avatar-cartoon-v2.webp"
         alt="Ruby"
         width={900}
         height={1150}
@@ -473,23 +487,29 @@ const CartoonAvatar: React.FC<{ disabled?: boolean }> = ({ disabled = false }) =
         fetchPriority="high"
         draggable={false}
       />
-      {PUPIL_CENTERS.map((center, i) => (
+      {PUPILS.map((pupil, i) => (
         <span
-          key={center.left}
-          ref={(el) => {
-            pupilRefs.current[i] = el;
-          }}
+          key={pupil.src}
           aria-hidden="true"
-          className="pointer-events-none absolute rounded-full bg-[#111111]"
-          style={{
-            left: center.left,
-            top: center.top,
-            width: '7.2%',
-            aspectRatio: '0.82',
-            transform: 'translate(-50%, -50%)',
-          }}
+          className="pointer-events-none absolute inset-0"
+          style={{ clipPath: pupil.clip }}
         >
-          <span className="absolute left-[22%] top-[16%] h-[26%] w-[30%] rounded-full bg-white" />
+          <img
+            ref={(el) => {
+              pupilRefs.current[i] = el;
+            }}
+            src={pupil.src}
+            alt=""
+            draggable={false}
+            className="absolute select-none"
+            style={{
+              left: pupil.left,
+              top: pupil.top,
+              width: pupil.width,
+              height: 'auto',
+              transform: 'translate(-50%, -50%)',
+            }}
+          />
         </span>
       ))}
       <img
