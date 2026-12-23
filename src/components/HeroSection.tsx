@@ -294,7 +294,7 @@ const HeroBadgeText: React.FC<{ phrases: string[]; disabled?: boolean }> = ({
 // Hero overhaul (mockup approved by Ruby, 2026-12-17): the Profile
 // section is gone — its avatar, bio and stats live here now. Giant white
 // RUBY behind a large transparent cutout grounded at the hero base,
-// CODE / LEARN / REPEAT top-left, bio bottom-left, stat cards right,
+// bio mid-left, stat cards right,
 // typing badge overlapping the avatar, tech marquee strip closing the
 // hero (rendered by App right after this section). Colours come from
 // the theme tokens in index.css: electric blue in classic, dark navy
@@ -348,12 +348,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     (project) => project.demoUrl && project.demoUrl.trim() !== ''
   ).length;
 
-  const wordStyle: React.CSSProperties = {
-    fontFamily: '"Arial Black", Impact, sans-serif',
-    WebkitTextStroke: '2px var(--hero-stroke)',
-    textShadow: '4px 4px 0 var(--hero-stroke)',
-  };
-
   return (
     <section
       ref={sectionRef}
@@ -363,22 +357,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       <KineticGrid disabled={isOptimized} />
 
       <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col items-center px-4 pt-8 sm:px-6 lg:block lg:h-[min(920px,calc(100svh-64px))] lg:min-h-[720px] lg:px-14 lg:pt-0">
-        {/* CODE / LEARN / REPEAT — top-left on desktop */}
-        <div
-          aria-hidden="true"
-          className="relative z-20 self-start font-black uppercase leading-[0.95] tracking-tight lg:absolute lg:left-14 lg:top-[25%] xl:left-20"
-        >
-          <div className="text-4xl text-white sm:text-5xl lg:text-5xl xl:text-6xl" style={wordStyle}>
-            CODE
-          </div>
-          <div className="text-4xl text-[#CCFF00] sm:text-5xl lg:text-5xl xl:text-6xl" style={wordStyle}>
-            LEARN
-          </div>
-          <div className="text-4xl text-white sm:text-5xl lg:text-5xl xl:text-6xl" style={wordStyle}>
-            REPEAT
-          </div>
-        </div>
-
         {/* Giant RUBY behind the avatar */}
         <h1
           className="relative z-0 mt-2 select-none text-center font-black uppercase leading-[0.82] tracking-tighter text-white lg:absolute lg:inset-x-0 lg:top-[14%] lg:mt-0"
@@ -429,8 +407,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           />
         </motion.div>
 
-        {/* Bio — bottom-left on desktop, below badge on mobile */}
-        <div className="relative z-20 mt-8 w-full max-w-md self-start pb-2 lg:absolute lg:bottom-[12%] lg:left-14 lg:mt-0 lg:max-w-[360px] xl:left-20 lg:pb-0">
+        {/* Bio — mid-left on desktop, below avatar on mobile */}
+        <div className="relative z-20 mt-8 w-full max-w-md self-start pb-2 lg:absolute lg:left-14 lg:top-[46%] lg:mt-0 lg:max-w-[320px] xl:left-20 xl:max-w-[360px] lg:pb-0">
           <p className="text-xl font-black leading-snug text-white sm:text-2xl">
             I&rsquo;m Ruby, from Indonesia.
           </p>
