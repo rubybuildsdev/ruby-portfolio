@@ -201,7 +201,7 @@ export const portfolioConfig = {
       tags: ["React", "TypeScript", "Three.js", "Tailwind CSS", "PWA"],
       githubUrl: "https://github.com/rubybuildsdev/mcu-timeline",
       demoUrl: "https://marvel-timelines.vercel.app",
-      image: "/images/projects/mcu-timeline-cover.svg",
+      image: "/images/projects/mcu-timeline-cover.webp",
       badge: "FAN PROJECT",
       highlight: "90 Titles, Yggdrasil Map & Progress Tracking"
     },
