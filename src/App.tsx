@@ -9,6 +9,7 @@ import { ContactFooter } from './components/ContactFooter';
 import { CursorTrail } from './components/CursorTrail';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { SwarmPage } from './components/SwarmPage';
 import { playHoverSound, setSoundMuted, unlockAudioContext } from './lib/soundFx';
 
 const TerminalPlayground = lazy(() =>
@@ -118,6 +119,10 @@ export function App() {
   const toggleOptimize = () => {
     setIsOptimized((prev) => !prev);
   };
+
+  if (new URLSearchParams(window.location.search).get('swarm') === '1') {
+    return <SwarmPage />;
+  }
 
   return (
     <ErrorBoundary>
