@@ -186,7 +186,7 @@ export function SwarmPage() {
             >
               RUBY
             </h1>
-            <div className="relative z-10 -mt-[7vw] w-[min(54vw,230px)] [mask-image:linear-gradient(to_bottom,black_84%,transparent_100%)] sm:-mt-16 lg:absolute lg:bottom-0 lg:left-[calc(50%-min(15vw,25svh,215px))] lg:mt-0 lg:w-[min(30vw,50svh,430px)] lg:[mask-image:none]">
+            <div className="relative z-10 -mt-[7vw] w-[min(54vw,230px)] [mask-image:linear-gradient(to_bottom,black_84%,transparent_100%)] sm:-mt-16 lg:absolute lg:bottom-0 lg:left-[calc(50%-min(17.5vw,29.5svh,255px))] lg:mt-0 lg:w-[min(35vw,59svh,510px)] lg:[mask-image:none]">
               <div className="relative">
                 <img
                   src="/images/profile/avatar-cartoon-v2.webp"
