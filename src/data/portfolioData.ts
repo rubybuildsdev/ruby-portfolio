@@ -226,22 +226,22 @@ export const portfolioConfig = {
     {
       period: "Foundation",
       title: "Web Fundamentals",
-      description: "Learned semantic HTML, responsive CSS layouts, and vanilla JavaScript, and built interfaces with them."
+      description: "Started with semantic HTML, responsive CSS, and vanilla JavaScript to build clean interfaces."
     },
     {
       period: "Expansion",
       title: "React, TypeScript & 3D",
-      description: "Started building with React components, TypeScript, and WebGL with Three.js, including interactive simulations like CubeSolver."
+      description: "Moved into React, TypeScript, and Three.js to build interactive web experiences."
     },
     {
       period: "Current Work",
-      title: "Full-Stack Architecture",
-      description: "Building applications end to end, with relational databases, auth workflows, and AI models in practical tools like Voxa Studio."
+      title: "Building Full Apps & AI",
+      description: "Putting together frontends, databases, auth, and AI models into practical tools."
     },
     {
       period: "Looking Ahead",
-      title: "Scalable Systems",
-      description: "Going deeper into database query optimization, system resilience, and workflows that run by themselves."
+      title: "What's Next",
+      description: "Getting better at database performance, keeping apps reliable, and building workflows that run smoothly."
     }
   ]
 };

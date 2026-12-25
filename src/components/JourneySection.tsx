@@ -48,7 +48,7 @@ export const JourneySection: React.FC = () => {
             MY JOURNEY SO FAR
           </h2>
           <p className="text-[var(--surface-soft)] font-semibold text-sm md:text-base max-w-lg mx-auto mt-2">
-            I build small things daily, break them, and figure out why.
+            How I went from figuring out HTML to shipping apps that actually work.
           </p>
         </motion.div>
 

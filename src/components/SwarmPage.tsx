@@ -509,7 +509,7 @@ export function SwarmPage() {
                 MY JOURNEY SO FAR
               </h2>
               <p className="mx-auto mt-2 max-w-lg text-sm font-semibold text-[var(--surface-soft)] md:text-base">
-                I build small things daily, break them, and figure out why.
+                How I went from figuring out HTML to shipping apps that actually work.
               </p>
             </div>
             <div className="relative ml-3 space-y-8 border-l-4 border-[var(--surface-line)]/30 pl-6 sm:ml-4 sm:space-y-10 md:ml-6 md:pl-10">
