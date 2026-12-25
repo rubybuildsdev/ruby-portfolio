@@ -174,19 +174,19 @@ export function SwarmPage() {
               backgroundSize: '48px 48px',
             }}
           />
-          <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col items-center px-6 pt-14 sm:px-6 lg:block lg:h-[min(920px,calc(100svh-64px))] lg:min-h-[720px] lg:px-14 lg:pt-0">
+          <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col items-center px-6 pt-14 sm:px-6 lg:block lg:h-[min(820px,calc(100svh-64px))] lg:min-h-[600px] lg:px-14 lg:pt-0">
             <h1
-              className="relative z-0 mt-2 select-none text-center font-black uppercase leading-[0.82] tracking-tighter text-white lg:absolute lg:inset-x-0 lg:top-[13%] lg:mt-0"
+              className="relative z-0 mt-2 select-none text-center font-black uppercase leading-[0.82] tracking-tighter text-white lg:absolute lg:inset-x-0 lg:top-[10%] lg:mt-0"
               style={{
                 fontFamily: '"Arial Black", Impact, sans-serif',
-                fontSize: 'clamp(4.5rem, 19vw, 17rem)',
+                fontSize: 'clamp(4.5rem, min(19vw, 27svh), 17rem)',
                 WebkitTextStroke: '3px var(--hero-stroke)',
                 textShadow: '8px 8px 0 var(--hero-stroke)',
               }}
             >
               RUBY
             </h1>
-            <div className="relative z-10 -mt-[7vw] w-[min(54vw,230px)] [mask-image:linear-gradient(to_bottom,black_84%,transparent_100%)] sm:-mt-16 lg:absolute lg:bottom-0 lg:left-[calc(50%-min(17vw,235px))] lg:mt-0 lg:w-[min(34vw,470px)] lg:[mask-image:none]">
+            <div className="relative z-10 -mt-[7vw] w-[min(54vw,230px)] [mask-image:linear-gradient(to_bottom,black_84%,transparent_100%)] sm:-mt-16 lg:absolute lg:bottom-0 lg:left-[calc(50%-min(15vw,25svh,215px))] lg:mt-0 lg:w-[min(30vw,50svh,430px)] lg:[mask-image:none]">
               <div className="relative">
                 <img
                   src="/images/profile/avatar-cartoon-v2.webp"
@@ -212,7 +212,7 @@ export function SwarmPage() {
                 />
               </div>
             </div>
-            <div className="relative z-20 mt-10 w-full max-w-md self-start pb-16 lg:absolute lg:left-14 lg:top-[48%] lg:mt-0 lg:max-w-[320px] lg:pb-0 xl:left-20 xl:max-w-[360px]">
+            <div className="relative z-20 mt-10 w-full max-w-md self-start pb-16 lg:absolute lg:left-14 lg:top-[46%] lg:mt-0 lg:max-w-[320px] lg:pb-0 xl:left-20 xl:max-w-[360px]">
               <p className="text-xl font-black leading-snug text-white sm:text-2xl">
                 Hi, I&rsquo;m Ruby.
               </p>
