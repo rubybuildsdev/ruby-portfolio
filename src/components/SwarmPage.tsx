@@ -192,7 +192,7 @@ export function SwarmPage() {
                 &gt;
               </span>
               <span className="font-mono text-sm font-bold text-white">
-                playing with small web tools as I learn
+                building stuff people actually find useful
               </span>
               <span aria-hidden="true" className="inline-block h-4 w-2 bg-[#CCFF00]" />
             </div>

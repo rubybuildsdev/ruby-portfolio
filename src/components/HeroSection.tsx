@@ -10,9 +10,9 @@ interface HeroSectionProps {
 // Hero badge lines (module-level so the array identity is stable across
 // renders — the Typewriter loop must never restart on parent re-renders).
 const HERO_BADGE_PHRASES = [
-  "playing with small web tools as I learn",
-  "trying out little open source experiments",
-  "experimenting with AI while learning",
+  "building stuff people actually find useful",
+  "making ideas that actually solve something",
+  "turning everyday problems into simple tools",
 ];
 
 // Kinetic Grid hero background (own implementation, inspired by the Satori UI
