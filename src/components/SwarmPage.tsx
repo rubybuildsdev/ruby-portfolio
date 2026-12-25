@@ -224,10 +224,10 @@ export function SwarmPage() {
             </div>
             <div className="relative z-20 mt-8 w-full max-w-md self-start pb-2 lg:absolute lg:left-14 lg:top-[46%] lg:mt-0 lg:max-w-[320px] lg:pb-0 xl:left-20 xl:max-w-[360px]">
               <p className="text-xl font-black leading-snug text-white sm:text-2xl">
-                I&rsquo;m Ruby, from Indonesia.
+                Hi, I&rsquo;m Ruby.
               </p>
               <p className="mt-1.5 text-base leading-relaxed text-white/85 sm:text-lg">
-                I learn best by shipping — Ngocehin, CubeSolver 3D, Pink Outdoor.
+                I build things, debug the chaos, and somehow end up with apps that actually work!
               </p>
             </div>
             <div className="relative z-20 mt-6 flex w-full max-w-md gap-3 self-start pb-10 sm:gap-4 lg:absolute lg:bottom-[13%] lg:right-14 lg:mt-0 lg:w-auto lg:flex-col lg:pb-0 xl:right-20">

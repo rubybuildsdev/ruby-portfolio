@@ -628,10 +628,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         {/* Bio — mid-left on desktop, below avatar on mobile */}
         <div className="relative z-20 mt-8 w-full max-w-md self-start pb-2 lg:absolute lg:left-14 lg:top-[46%] lg:mt-0 lg:max-w-[320px] xl:left-20 xl:max-w-[360px] lg:pb-0">
           <p className="text-xl font-black leading-snug text-white sm:text-2xl">
-            I&rsquo;m Ruby, from Indonesia.
+            Hi, I&rsquo;m Ruby.
           </p>
           <p className="mt-1.5 text-base leading-relaxed text-white/85 sm:text-lg">
-            I learn best by shipping — Ngocehin, CubeSolver 3D, Pink Outdoor.
+            I build things, debug the chaos, and somehow end up with apps that actually work!
           </p>
         </div>
 
