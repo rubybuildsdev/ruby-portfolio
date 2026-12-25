@@ -1,19 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
-import { portfolioConfig } from '../data/portfolioData';
-import { Typewriter } from './Typewriter';
 
 interface HeroSectionProps {
   isOptimized?: boolean;
 }
-
-// Hero badge lines (module-level so the array identity is stable across
-// renders — the Typewriter loop must never restart on parent re-renders).
-const HERO_BADGE_PHRASES = [
-  "building stuff people actually find useful",
-  "making ideas that actually solve something",
-  "turning everyday problems into simple tools",
-];
 
 // Kinetic Grid hero background (own implementation, inspired by the Satori UI
 // concept on 21st.dev — no 21st source/credits used). A canvas grid whose
@@ -251,51 +241,10 @@ const KineticGrid: React.FC<{ disabled?: boolean }> = ({
   );
 };
 
-// Hero badge typing text: the original Typewriter effect, restored at
-// Ruby's request. The longest phrase is rendered invisibly underneath to
-// reserve width, so the single unified pill never resizes while typing.
-// Reduced motion / Lite Mode: phrases swap plainly every 3s, no typing.
-const HeroBadgeText: React.FC<{ phrases: string[]; disabled?: boolean }> = ({
-  phrases,
-  disabled = false,
-}) => {
-  const reduceMotion = useReducedMotion();
-  const still = disabled || !!reduceMotion;
-  const [index, setIndex] = useState(0);
-
-  useEffect(() => {
-    if (!still || phrases.length < 2) return;
-    const id = setInterval(() => {
-      if (!document.hidden) setIndex((prev) => (prev + 1) % phrases.length);
-    }, 3000);
-    return () => clearInterval(id);
-  }, [still, phrases]);
-
-  const longest = phrases.reduce((a, b) => (b.length > a.length ? b : a), '');
-
-  return (
-    <span className="relative inline-flex min-w-0 items-center font-mono text-[10px] min-[400px]:text-[11px] sm:text-sm font-bold text-white">
-      <span className="sr-only">{phrases.join('. ')}</span>
-      <span aria-hidden="true" className="invisible whitespace-nowrap">
-        {longest}
-        <span className="ml-0.5">▋</span>
-      </span>
-      <span aria-hidden="true" className="absolute left-0 top-1/2 -translate-y-1/2 whitespace-nowrap">
-        {still ? (
-          <span>{phrases[index % phrases.length]}</span>
-        ) : (
-          <Typewriter phrases={phrases} className="text-white" cursorClassName="text-[#CCFF00]" />
-        )}
-      </span>
-    </span>
-  );
-};
-
 // Hero overhaul (mockup approved by Ruby, 2026-12-17): the Profile
-// section is gone — its avatar, bio and stats live here now. Giant white
+// section is gone — its avatar and bio live here now. Giant white
 // RUBY behind a large transparent cutout grounded at the hero base,
-// bio mid-left, stat cards right,
-// typing badge overlapping the avatar, tech marquee strip closing the
+// bio mid-left, tech marquee strip closing the
 // hero (rendered by App right after this section). Colours come from
 // the theme tokens in index.css: electric blue in classic, dark navy
 // in cyber — the grid, lime nodes and white RUBY stay alive in both.
@@ -537,8 +486,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   // Avatar head/body tilt following the cursor: tiny translate only (rotate resampling blurred the avatar)
   // around a bottom pivot, spring-smoothed so it reads as leaning, not
   // warping. Eyes are never warped. Motion values update outside React
-  // state, so pointer movement never re-renders the hero (which would
-  // restart the badge Typewriter). Disabled on touch / reduced motion /
+  // state, so pointer movement never re-renders the hero.
+  // Disabled on touch / reduced motion /
   // Lite Mode.
   const tiltX = useMotionValue(0);
   const smoothX = useSpring(tiltX, { stiffness: 60, damping: 18, mass: 0.6 });
@@ -572,11 +521,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     };
   }, [tiltDisabled, tiltX]);
 
-  const totalProjects = portfolioConfig.projects.length;
-  const deployedProjects = portfolioConfig.projects.filter(
-    (project) => project.demoUrl && project.demoUrl.trim() !== ''
-  ).length;
-
   return (
     <section
       ref={sectionRef}
@@ -585,10 +529,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     >
       <KineticGrid disabled={isOptimized} />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col items-center px-4 pt-8 sm:px-6 lg:block lg:h-[min(920px,calc(100svh-64px))] lg:min-h-[720px] lg:px-14 lg:pt-0">
+      <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col items-center px-6 pt-14 sm:px-6 lg:block lg:h-[min(920px,calc(100svh-64px))] lg:min-h-[720px] lg:px-14 lg:pt-0">
         {/* Giant RUBY behind the avatar */}
         <h1
-          className="relative z-0 mt-2 select-none text-center font-black uppercase leading-[0.82] tracking-tighter text-white lg:absolute lg:inset-x-0 lg:top-[14%] lg:mt-0"
+          className="relative z-0 mt-2 select-none text-center font-black uppercase leading-[0.82] tracking-tighter text-white lg:absolute lg:inset-x-0 lg:top-[13%] lg:mt-0"
           style={{
             fontFamily: '"Arial Black", Impact, sans-serif',
             fontSize: 'clamp(4.5rem, 19vw, 17rem)',
@@ -599,23 +543,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           RUBY
         </h1>
 
-        {/* Typing badge overlapping the avatar */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.25 }}
-          className="relative z-40 order-first mb-4 lg:mb-0 flex max-w-[calc(100vw-2rem)] items-center gap-2 border-2 border-white bg-[#00145C] px-4 py-2.5 shadow-[6px_6px_0_#CCFF00] sm:px-5 sm:py-3 lg:absolute lg:top-8 lg:inset-x-0 lg:mx-auto lg:w-fit lg:mt-0"
-        >
-          <span aria-hidden="true" className="font-mono text-sm font-black text-[#CCFF00]">
-            &gt;
-          </span>
-          <HeroBadgeText phrases={HERO_BADGE_PHRASES} disabled={isOptimized} />
-        </motion.div>
-
-
         {/* Avatar cutout, grounded at the hero base, leaning to cursor */}
         <motion.div
-          className="relative z-10 -mt-[12vw] w-[min(68vw,300px)] sm:-mt-20 lg:absolute lg:bottom-0 lg:left-[calc(50%-min(15vw,210px))] lg:mt-0 lg:w-[min(30vw,420px)]"
+          className="relative z-10 -mt-[7vw] w-[min(54vw,230px)] [mask-image:linear-gradient(to_bottom,black_84%,transparent_100%)] sm:-mt-16 lg:absolute lg:bottom-0 lg:left-[calc(50%-min(17vw,235px))] lg:mt-0 lg:w-[min(34vw,470px)] lg:[mask-image:none]"
           style={
             tiltDisabled
               ? { transformOrigin: '50% 100%' }
@@ -626,7 +556,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </motion.div>
 
         {/* Bio — mid-left on desktop, below avatar on mobile */}
-        <div className="relative z-20 mt-8 w-full max-w-md self-start pb-2 lg:absolute lg:left-14 lg:top-[46%] lg:mt-0 lg:max-w-[320px] xl:left-20 xl:max-w-[360px] lg:pb-0">
+        <div className="relative z-20 mt-10 w-full max-w-md self-start pb-16 lg:absolute lg:left-14 lg:top-[48%] lg:mt-0 lg:max-w-[320px] xl:left-20 xl:max-w-[360px] lg:pb-0">
           <p className="text-xl font-black leading-snug text-white sm:text-2xl">
             Hi, I&rsquo;m Ruby.
           </p>
@@ -635,21 +565,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </p>
         </div>
 
-        {/* Stat cards — right on desktop, row on mobile */}
-        <div className="relative z-20 mt-6 flex w-full max-w-md gap-3 self-start pb-10 sm:gap-4 lg:absolute lg:bottom-[13%] lg:right-14 xl:right-20 lg:mt-0 lg:w-auto lg:flex-col lg:pb-0">
-          <div className="flex flex-1 items-center gap-3 border-[3px] border-[var(--stat-line)] bg-[var(--stat-bg)] px-4 py-3 shadow-[6px_6px_0_var(--stat-line)] lg:flex-none lg:px-5">
-            <span className="text-4xl font-black leading-none text-[var(--stat-ink)]">{deployedProjects}</span>
-            <span className="font-mono text-sm font-black uppercase tracking-wide text-[var(--stat-ink)]">
-              Deployed
-            </span>
-          </div>
-          <div className="flex flex-1 items-center gap-3 border-[3px] border-[var(--stat-line)] bg-[var(--stat-bg)] px-4 py-3 shadow-[6px_6px_0_var(--stat-line)] lg:flex-none lg:px-5">
-            <span className="text-4xl font-black leading-none text-[var(--stat-ink)]">{totalProjects}</span>
-            <span className="font-mono text-sm font-black uppercase tracking-wide text-[var(--stat-ink)]">
-              Projects
-            </span>
-          </div>
-        </div>
       </div>
     </section>
   );

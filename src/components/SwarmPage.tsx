@@ -32,7 +32,6 @@ const isDeployed = (project: Project) =>
 const sortedProjects = [...portfolioConfig.projects].sort(
   (a, b) => Number(isDeployed(b)) - Number(isDeployed(a))
 );
-const deployedCount = sortedProjects.filter(isDeployed).length;
 const centreProject = sortedProjects[0];
 
 const fanSlots = [-2, -1, 0, 1, 2].map((slot) => {
@@ -175,9 +174,9 @@ export function SwarmPage() {
               backgroundSize: '48px 48px',
             }}
           />
-          <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col items-center px-4 pt-8 sm:px-6 lg:block lg:h-[min(920px,calc(100svh-64px))] lg:min-h-[720px] lg:px-14 lg:pt-0">
+          <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col items-center px-6 pt-14 sm:px-6 lg:block lg:h-[min(920px,calc(100svh-64px))] lg:min-h-[720px] lg:px-14 lg:pt-0">
             <h1
-              className="relative z-0 mt-2 select-none text-center font-black uppercase leading-[0.82] tracking-tighter text-white lg:absolute lg:inset-x-0 lg:top-[14%] lg:mt-0"
+              className="relative z-0 mt-2 select-none text-center font-black uppercase leading-[0.82] tracking-tighter text-white lg:absolute lg:inset-x-0 lg:top-[13%] lg:mt-0"
               style={{
                 fontFamily: '"Arial Black", Impact, sans-serif',
                 fontSize: 'clamp(4.5rem, 19vw, 17rem)',
@@ -187,16 +186,7 @@ export function SwarmPage() {
             >
               RUBY
             </h1>
-            <div className="relative z-40 order-first mb-4 flex max-w-[calc(100vw-2rem)] items-center gap-2 border-2 border-white bg-[#00145C] px-4 py-2.5 shadow-[6px_6px_0_#CCFF00] sm:px-5 sm:py-3 lg:absolute lg:inset-x-0 lg:top-8 lg:mx-auto lg:mb-0 lg:w-fit">
-              <span aria-hidden="true" className="font-mono text-sm font-black text-[#CCFF00]">
-                &gt;
-              </span>
-              <span className="font-mono text-sm font-bold text-white">
-                building stuff people actually find useful
-              </span>
-              <span aria-hidden="true" className="inline-block h-4 w-2 bg-[#CCFF00]" />
-            </div>
-            <div className="relative z-10 -mt-[12vw] w-[min(68vw,300px)] sm:-mt-20 lg:absolute lg:bottom-0 lg:left-[calc(50%-min(15vw,210px))] lg:mt-0 lg:w-[min(30vw,420px)]">
+            <div className="relative z-10 -mt-[7vw] w-[min(54vw,230px)] [mask-image:linear-gradient(to_bottom,black_84%,transparent_100%)] sm:-mt-16 lg:absolute lg:bottom-0 lg:left-[calc(50%-min(17vw,235px))] lg:mt-0 lg:w-[min(34vw,470px)] lg:[mask-image:none]">
               <div className="relative">
                 <img
                   src="/images/profile/avatar-cartoon-v2.webp"
@@ -222,31 +212,13 @@ export function SwarmPage() {
                 />
               </div>
             </div>
-            <div className="relative z-20 mt-8 w-full max-w-md self-start pb-2 lg:absolute lg:left-14 lg:top-[46%] lg:mt-0 lg:max-w-[320px] lg:pb-0 xl:left-20 xl:max-w-[360px]">
+            <div className="relative z-20 mt-10 w-full max-w-md self-start pb-16 lg:absolute lg:left-14 lg:top-[48%] lg:mt-0 lg:max-w-[320px] lg:pb-0 xl:left-20 xl:max-w-[360px]">
               <p className="text-xl font-black leading-snug text-white sm:text-2xl">
                 Hi, I&rsquo;m Ruby.
               </p>
               <p className="mt-1.5 text-base leading-relaxed text-white/85 sm:text-lg">
                 I build things, debug the chaos, and somehow end up with apps that actually work!
               </p>
-            </div>
-            <div className="relative z-20 mt-6 flex w-full max-w-md gap-3 self-start pb-10 sm:gap-4 lg:absolute lg:bottom-[13%] lg:right-14 lg:mt-0 lg:w-auto lg:flex-col lg:pb-0 xl:right-20">
-              <div className="flex flex-1 items-center gap-3 border-[3px] border-[var(--stat-line)] bg-[var(--stat-bg)] px-4 py-3 shadow-[6px_6px_0_var(--stat-line)] lg:flex-none lg:px-5">
-                <span className="text-4xl font-black leading-none text-[var(--stat-ink)]">
-                  {deployedCount}
-                </span>
-                <span className="font-mono text-sm font-black uppercase tracking-wide text-[var(--stat-ink)]">
-                  Deployed
-                </span>
-              </div>
-              <div className="flex flex-1 items-center gap-3 border-[3px] border-[var(--stat-line)] bg-[var(--stat-bg)] px-4 py-3 shadow-[6px_6px_0_var(--stat-line)] lg:flex-none lg:px-5">
-                <span className="text-4xl font-black leading-none text-[var(--stat-ink)]">
-                  {sortedProjects.length}
-                </span>
-                <span className="font-mono text-sm font-black uppercase tracking-wide text-[var(--stat-ink)]">
-                  Projects
-                </span>
-              </div>
             </div>
           </div>
         </section>
