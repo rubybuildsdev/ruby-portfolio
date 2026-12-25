@@ -547,14 +547,14 @@ export function SwarmPage() {
         <div className="relative z-10 mx-auto flex max-w-5xl flex-col items-center text-center">
           <div className="mb-6 inline-flex max-w-[calc(100vw-2rem)] items-center gap-2 bg-[#CCFF00] px-3.5 py-1.5 text-center text-[11px] font-black uppercase tracking-wider text-black shadow-lg sm:px-4 sm:py-2 sm:text-xs">
             <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Learning in public, open to feedback and small collaborations</span>
+            <span>Open to feedback &amp; small collabs</span>
           </div>
           <h2 className="mb-4 text-3xl font-black uppercase tracking-tight text-white md:text-6xl">
-            Let&apos;s build something together
+            Got an idea? Let&apos;s talk.
           </h2>
           <p className="mx-auto mb-10 max-w-xl text-sm font-medium text-white/90 md:text-lg">
-            Got feedback on my code, advice on what to learn next, or want to debate tabs vs.
-            spaces? My inbox is always open. Let&apos;s talk tech.
+            Got feedback, an interesting problem to solve, or just want to say hi? My inbox is
+            open.
           </p>
           <div className="mb-14 flex w-full max-w-sm flex-col items-stretch justify-center gap-3 sm:mb-16 sm:max-w-none sm:flex-row sm:items-center sm:gap-4">
             <span className="flex min-h-[44px] items-center justify-center gap-2.5 bg-white px-6 py-3.5 text-sm font-black text-black shadow-xl md:text-base">

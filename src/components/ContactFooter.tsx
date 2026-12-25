@@ -77,15 +77,15 @@ export const ContactFooter: React.FC = () => {
         {/* Top Sticker Badge */}
         <div className="inline-flex items-center gap-2 bg-[#CCFF00] text-black font-black text-[11px] sm:text-xs px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-none uppercase tracking-wider mb-6 rotate-[-2deg] shadow-lg max-w-[calc(100vw-2rem)] text-center">
           <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span className="truncate sm:overflow-visible">Learning in public, open to feedback and small collaborations</span>
+          <span className="truncate sm:overflow-visible">Open to feedback &amp; small collabs</span>
         </div>
 
         {/* Big Heading */}
         <h2 className="text-3xl md:text-6xl font-black uppercase tracking-tight text-white mb-4">
-          Let's build something together
+          Got an idea? Let's talk.
         </h2>
         <p className="text-white/90 font-medium text-sm md:text-lg max-w-xl mx-auto mb-10">
-          Got feedback on my code, advice on what to learn next, or want to debate tabs vs. spaces? My inbox is always open. Let's talk tech.
+          Got feedback, an interesting problem to solve, or just want to say hi? My inbox is open.
         </p>
 
         {/* Action Buttons */}
